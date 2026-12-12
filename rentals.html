@@ -1848,7 +1848,7 @@
           prog.classList.add('has-multi');
           prog.innerHTML = buildProgressBars(r.photos.length, 0);
         }
-        if (card.dataset.inView === '1' && !hoverTimers.has(card)){
+        if ((card.dataset.inView === '1' || card.dataset.autoFirst === '1') && !hoverTimers.has(card)){
           startCardSlideshow(card, r.id, true);
         }
       }
@@ -1898,15 +1898,17 @@
     return html;
   }
 
-  function startCardSlideshow(cardEl, rentalId, inViewMode = false){
+  function startCardSlideshow(cardEl, rentalId, autoMode = false){
     const r = (window.__rentalById || {})[rentalId];
     if (!r) return;
 
-    const isStillActive = () => inViewMode ? cardEl.dataset.inView === '1' : cardEl.matches(':hover');
+    const isStillActive = () => autoMode
+      ? (cardEl.dataset.inView === '1' || cardEl.dataset.autoFirst === '1')
+      : cardEl.matches(':hover');
 
     const begin = () => {
       if (!isStillActive() || r.photos.length <= 1) return;
-      stopCardSlideshow(cardEl, rentalId, false);
+      stopCardSlideshow(cardEl, rentalId, false, true);
 
       const imgEl = cardEl.querySelector('.card-img');
       const progEl = cardEl.querySelector('.slide-progress');
@@ -1916,7 +1918,7 @@
       let idx = 0;
       const step = () => {
         if (!isStillActive()){
-          stopCardSlideshow(cardEl, rentalId, true);
+          stopCardSlideshow(cardEl, rentalId, true, true);
           return;
         }
         idx = (idx + 1) % r.photos.length;
@@ -1941,7 +1943,8 @@
     }
   }
 
-  function stopCardSlideshow(cardEl, rentalId, resetToCover = true){
+  function stopCardSlideshow(cardEl, rentalId, resetToCover = true, forceStop = false){
+    if (!forceStop && (cardEl.dataset.autoFirst === '1' || cardEl.dataset.inView === '1')) return;
     const timer = hoverTimers.get(cardEl);
     if (timer){
       clearInterval(timer);
@@ -1960,6 +1963,17 @@
     if (progEl && r.photos.length > 1){
       progEl.innerHTML = buildProgressBars(r.photos.length, 0);
     }
+  }
+
+  function setupFirstCardAutoCycle(){
+    document.querySelectorAll('#rentalRows .nf-row').forEach(row => {
+      const firstCard = row.querySelector('.nf-card');
+      if (!firstCard) return;
+      firstCard.dataset.autoFirst = '1';
+      if (!hoverTimers.has(firstCard)){
+        startCardSlideshow(firstCard, Number(firstCard.dataset.rentalId), true);
+      }
+    });
   }
 
   function setupMobileAutoCycle(){
@@ -2134,6 +2148,7 @@
       .join('');
 
     container.innerHTML = html || '<div class="empty-msg">No homes found.</div>';
+    setupFirstCardAutoCycle();
     setupMobileAutoCycle();
   }
 
