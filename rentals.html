@@ -9,248 +9,431 @@
 <link rel="dns-prefetch" href="https://drive.google.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" crossorigin="">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" crossorigin=""></script>
 <style>
   :root{
-    --cream:#f5f4f0;
-    --warm-white:#ffffff;
-    --charcoal:#1a2b3c;
-    --brown:#5b6672;
-    --accent:#b8975a;
-    --accent-dark:#9c7c3d;
-    --green:#4f7a52;
-    --border:#e2ddd0;
-    --shadow: 0 4px 14px rgba(26,43,60,0.08);
+    --bg:#141414;
+    --surface:#1c1c1c;
+    --surface-elev:#242424;
+    --surface-hover:#2c2c2c;
+    --text:#ffffff;
+    --text-muted:#b3b3b3;
+    --text-dim:#808080;
+    --red:#e50914;
+    --red-hover:#f40612;
+    --red-dark:#b20710;
+    --red-soft:rgba(229,9,20,0.14);
+    --red-border:rgba(229,9,20,0.4);
+    --border:rgba(255,255,255,0.11);
+    --shadow:0 8px 24px rgba(0,0,0,0.5);
   }
   *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
   body{
     margin:0;
-    font-family:'Georgia','Iowan Old Style', serif;
-    background:var(--cream);
-    color:var(--charcoal);
+    font-family:'Open Sans',Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
     line-height:1.5;
+    -webkit-font-smoothing:antialiased;
   }
+
+  /* ---- HEADER / TOP NAV ---- */
   header{
-    background:linear-gradient(135deg,#1a2b3c,#2c4257);
-    color:var(--warm-white);
-    padding:32px 24px 28px;
+    background:linear-gradient(180deg,#000000 0%,#141414 100%);
+    border-bottom:1px solid var(--border);
+    padding:24px 28px 22px;
     text-align:center;
+    position:relative;
   }
-  header .brand{ font-size:2.4rem; letter-spacing:1px; font-weight:600; margin:0; }
-  header .brand span{ color:var(--accent); }
+  header::before{
+    content:'';
+    position:absolute;
+    inset:0 0 auto 0;
+    height:3px;
+    background:linear-gradient(90deg,transparent,var(--red),transparent);
+  }
+  header .brand{
+    font-size:2.4rem;
+    letter-spacing:1.5px;
+    font-weight:800;
+    margin:0;
+    text-transform:uppercase;
+    color:var(--text);
+  }
+  header .brand span{ color:var(--red); }
   header .sub{
-    margin-top:8px;
-    font-family:'Open Sans',Arial,sans-serif;
+    margin:8px auto 0;
     font-size:0.95rem;
-    color:#cdd9e3;
-    max-width:560px;
-    margin-left:auto; margin-right:auto;
+    color:var(--text-muted);
+    max-width:580px;
   }
-  header .header-pill{
-    margin-top:16px;
-    font-family:'Open Sans',Arial,sans-serif;
-    font-size:0.88rem;
-    color:#e8c97a;
-    letter-spacing:0.4px;
-    display:inline-block;
-    border:1px solid rgba(184,151,90,0.4);
-    padding:7px 18px;
-    border-radius:20px;
+  .cat-nav{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-top:18px;
   }
-  header .header-pill strong{ color:#f0d68a; font-weight:700; }
-  main{ max-width:1080px; margin:0 auto; padding:48px 24px 80px; }
-  .section-title{ font-size:1.6rem; font-weight:600; margin:0 0 6px; color:var(--charcoal); }
+  .cat-pill{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    padding:6px 15px;
+    border-radius:999px;
+    font-size:0.82rem;
+    font-weight:600;
+    color:var(--text-muted);
+    background:rgba(255,255,255,0.06);
+    border:1px solid var(--border);
+    text-decoration:none;
+    transition:background .15s, color .15s, border-color .15s;
+  }
+  .cat-pill:hover{
+    background:rgba(255,255,255,0.14);
+    color:var(--text);
+    border-color:rgba(255,255,255,0.28);
+  }
+  .cat-pill.featured{
+    background:var(--red);
+    border-color:var(--red);
+    color:#fff;
+  }
+  .cat-pill.featured:hover{
+    background:var(--red-hover);
+    border-color:var(--red-hover);
+  }
+
+  main{
+    max-width:1320px;
+    margin:0 auto;
+    padding:34px 28px 80px;
+  }
+  .section-title{
+    font-size:1.55rem;
+    font-weight:800;
+    margin:0 0 6px;
+    color:var(--text);
+    letter-spacing:-0.2px;
+  }
   .section-sub{
-    font-family:'Open Sans',Arial,sans-serif;
-    font-size:0.88rem; color:var(--brown); margin:0 0 24px;
+    font-size:0.88rem;
+    color:var(--text-muted);
+    margin:0 0 22px;
   }
   .badge{
     display:inline-block;
-    font-family:'Open Sans',Arial,sans-serif;
-    font-size:0.7rem; letter-spacing:0.5px; text-transform:uppercase;
-    padding:4px 10px; border-radius:20px; font-weight:600;
-    background:#e3f0e6; color:#2f6b3d;
+    font-size:0.7rem;
+    letter-spacing:0.6px;
+    text-transform:uppercase;
+    padding:4px 11px;
+    border-radius:999px;
+    font-weight:700;
+    background:var(--red);
+    color:#fff;
+    vertical-align:middle;
+    margin-left:8px;
   }
 
-  /* FEATURES */
-  /* Four features, one row. */
+  /* ---- TOP 4 FEATURE CARDS ---- */
   .trust-grid{
     display:grid;
     grid-template-columns:repeat(4,1fr);
-    gap:18px;
-    margin-bottom:48px;
+    gap:16px;
+    margin-bottom:40px;
   }
   @media (max-width:900px){
     .trust-grid{ grid-template-columns:repeat(2,1fr); }
   }
   .trust-card{
-    background:var(--warm-white);
+    background:var(--surface);
     border:1px solid var(--border);
     border-radius:10px;
-    padding:24px 20px 20px;
+    padding:22px 18px 18px;
     box-shadow:var(--shadow);
-    display:flex; flex-direction:column; align-items:center;
-    text-align:center; gap:12px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+    gap:12px;
+    transition:border-color .18s, transform .18s;
+  }
+  .trust-card:hover{
+    border-color:var(--red-border);
+    transform:translateY(-2px);
   }
   .trust-card .icon{
-    width:48px; height:48px; flex-shrink:0;
+    width:46px;
+    height:46px;
+    flex-shrink:0;
     border-radius:50%;
-    background:#f3ead9; color:var(--accent-dark);
-    display:flex; align-items:center; justify-content:center;
+    background:var(--red-soft);
+    color:var(--red);
+    border:1px solid var(--red-border);
+    display:flex;
+    align-items:center;
+    justify-content:center;
   }
-  .trust-card .icon svg{ width:24px; height:24px; }
-  .trust-card .trust-title{ font-size:0.95rem; font-weight:600; color:var(--charcoal); margin:0 0 4px; }
+  .trust-card .icon svg{ width:22px; height:22px; }
+  .trust-card .trust-title{
+    font-size:0.95rem;
+    font-weight:700;
+    color:var(--text);
+    margin:0 0 4px;
+  }
   .trust-card .trust-desc{
-    font-family:'Open Sans',Arial,sans-serif;
-    font-size:0.83rem; color:var(--brown); margin:0;
-  }
-
-  /* LISTINGS */
-  .grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:20px; }
-  .card{
-    background:var(--warm-white);
-    border:1px solid var(--border);
-    border-radius:10px;
-    box-shadow:var(--shadow);
-    display:flex; flex-direction:column;
-    overflow:hidden;
-    transition:transform .15s ease, box-shadow .15s ease;
-  }
-  .card:hover{ transform:translateY(-2px); box-shadow:0 8px 20px rgba(26,43,60,0.12); }
-  .card .card-img-wrap{
-    position:relative; width:100%; height:200px;
-    background:#ddd8ce; flex-shrink:0;
-    display:flex; align-items:center; justify-content:center;
-  }
-  .card .card-img{
-    width:100%; height:100%; object-fit:cover; display:block;
-    position:absolute; top:0; left:0;
-  }
-  .card .card-img-placeholder{
-    display:flex; flex-direction:column; align-items:center; gap:8px;
-    color:#9a9080;
-    font-family:'Open Sans',Arial,sans-serif;
-    font-size:0.75rem; letter-spacing:0.3px; text-transform:uppercase;
-    z-index:0;
-  }
-  .card .status-badge{
-    position:absolute; top:10px; left:10px;
-    font-family:'Open Sans',Arial,sans-serif;
-    font-size:0.7rem; font-weight:700; letter-spacing:0.6px; text-transform:uppercase;
-    padding:4px 10px; border-radius:20px;
-    background:rgba(79,122,82,0.92); color:#fff;
-    backdrop-filter:blur(4px);
-  }
-  .card .status-badge.soon{ background:rgba(184,151,90,0.94); }
-  .card .card-body{
-    padding:16px 18px 18px;
-    display:flex; flex-direction:column; gap:8px; flex:1;
-  }
-  .card .rent{ font-size:1.7rem; font-weight:700; color:var(--accent-dark); margin:0; line-height:1.2; }
-  .card .rent small{
-    font-family:'Open Sans',Arial,sans-serif;
-    font-size:0.82rem; font-weight:600; color:var(--brown);
-  }
-  .card .addr{ font-size:1rem; font-weight:600; color:var(--charcoal); margin:0; line-height:1.4; }
-  .card .meta{
-    font-family:'Open Sans',Arial,sans-serif;
-    font-size:0.82rem; color:var(--brown);
-  }
-  .prop-details{ font-weight:600; }
-  .card .avail{
-    font-family:'Open Sans',Arial,sans-serif;
-    font-size:0.8rem;
-    color:var(--accent-dark);
-    background:#f3ead9;
-    border-radius:6px;
-    padding:6px 10px;
+    font-size:0.82rem;
+    color:var(--text-muted);
     margin:0;
-    display:inline-block;
-    align-self:flex-start;
+    line-height:1.45;
   }
-  .card .avail strong{ font-weight:700; }
-  .card .desc{
-    font-family:'Open Sans',Arial,sans-serif;
-    font-size:0.83rem; color:var(--brown); line-height:1.5; margin:0;
-  }
-  .card .desc .desc-full{ display:none; }
-  .card .desc.open .desc-short{ display:none; }
-  .card .desc.open .desc-full{ display:inline; }
-  .desc-toggle{
-    display:inline; background:none; border:none; padding:0; margin-left:4px;
-    font-family:'Open Sans',Arial,sans-serif;
-    font-size:0.8rem; font-weight:700; color:var(--accent-dark);
-    cursor:pointer; text-decoration:underline;
-  }
-  .desc-toggle:hover{ color:var(--accent); }
 
-  /* ---- Nearby schools ---- */
-  .card .schools{ display:flex; flex-direction:column; gap:7px; padding-top:2px; }
-  .card .schools-label{
-    font-family:'Open Sans',Arial,sans-serif;
-    font-size:0.68rem; font-weight:700; text-transform:uppercase;
-    letter-spacing:0.8px; color:#b0a898; margin:0;
-  }
-  .card .school-list{ display:flex; flex-direction:column; gap:6px; }
-  .card .school-row{ display:flex; align-items:flex-start; gap:8px; }
-  .card .school-score{
-    flex:0 0 auto;
-    display:inline-flex; align-items:baseline; justify-content:center;
-    min-width:32px; height:21px; padding:0 5px;
-    border-radius:11px;
-    font-family:'Open Sans',Arial,sans-serif;
-    font-size:0.76rem; font-weight:700; color:#fff; line-height:21px;
-  }
-  .card .school-score em{ font-style:normal; font-size:0.58rem; font-weight:600; opacity:0.85; }
-  .card .school-info{ display:flex; flex-direction:column; min-width:0; }
-  .card .school-name{
-    font-family:'Open Sans',Arial,sans-serif;
-    font-size:0.78rem; font-weight:600; color:var(--charcoal); line-height:1.35;
-  }
-  .card .school-grades{
-    font-family:'Open Sans',Arial,sans-serif;
-    font-size:0.68rem; color:var(--brown); line-height:1.35;
-  }
-  .card .school-score.school-high{ background:#4f9d69; }
-  .card .school-score.school-mid { background:#c9a227; }
-  .card .school-score.school-low { background:#c4704f; }
-  .card .school-score.school-na  { background:#b9b3a6; }
-
-  /* ---- Filter bar ---- */
+  /* ---- FILTER BAR ---- */
   .filters{
-    background:var(--warm-white);
+    background:var(--surface);
     border:1px solid var(--border);
     border-radius:10px;
-    padding:16px 18px;
+    padding:14px 18px;
     box-shadow:var(--shadow);
-    margin-bottom:22px;
-    display:flex; align-items:flex-end; gap:14px; flex-wrap:wrap;
+    margin-bottom:28px;
+    display:flex;
+    align-items:flex-end;
+    gap:14px;
+    flex-wrap:wrap;
   }
   .filter-field{ display:flex; flex-direction:column; gap:5px; }
   .filter-field label{
-    font-family:'Open Sans',Arial,sans-serif;
-    font-size:0.68rem; font-weight:700; text-transform:uppercase;
-    letter-spacing:0.8px; color:#b0a898;
+    font-size:0.68rem;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:0.9px;
+    color:var(--text-dim);
   }
   .filters select{
     font-family:'Open Sans',Arial,sans-serif;
-    font-size:0.88rem; padding:9px 12px;
-    border:1px solid var(--border); border-radius:7px;
-    background:var(--cream); color:var(--charcoal);
-    min-width:140px; cursor:pointer;
+    font-size:0.86rem;
+    padding:9px 12px;
+    border:1px solid var(--border);
+    border-radius:6px;
+    background:#121212;
+    color:var(--text);
+    min-width:145px;
+    cursor:pointer;
   }
-  .filters select:focus{ outline:none; border-color:var(--accent); background:#fff; }
+  .filters select:focus{
+    outline:none;
+    border-color:var(--red);
+    background:#1a1a1a;
+  }
   .filter-clear{
     font-family:'Open Sans',Arial,sans-serif;
-    font-size:0.82rem; font-weight:600;
-    background:none; border:none; color:var(--accent-dark);
-    cursor:pointer; text-decoration:underline; padding:10px 4px;
+    font-size:0.82rem;
+    font-weight:600;
+    background:none;
+    border:none;
+    color:var(--red);
+    cursor:pointer;
+    text-decoration:underline;
+    padding:10px 4px;
   }
-  .filter-clear:hover{ color:var(--accent); }
+  .filter-clear:hover{ color:var(--red-hover); }
   .filter-count{
+    font-size:0.82rem;
+    color:var(--text-muted);
+    margin-left:auto;
+    padding-bottom:10px;
+  }
+
+  /* ---- LIST / MAP SEGMENTED TABS ---- */
+  .section-head-row{
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:16px;
+    flex-wrap:wrap;
+    margin-bottom:20px;
+  }
+  .section-head-row .section-sub{ margin-bottom:0; }
+  .view-tabs{
+    display:inline-flex;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:4px;
+    gap:4px;
+    box-shadow:var(--shadow);
+  }
+  .view-tab{
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    border:none;
+    background:transparent;
+    color:var(--text-muted);
     font-family:'Open Sans',Arial,sans-serif;
-    font-size:0.82rem; color:var(--brown);
-    margin-left:auto; padding-bottom:10px;
+    font-size:0.84rem;
+    font-weight:700;
+    padding:8px 16px;
+    border-radius:7px;
+    cursor:pointer;
+    transition:background .15s, color .15s;
+  }
+  .view-tab svg{ width:16px; height:16px; flex-shrink:0; }
+  .view-tab:hover{ color:var(--text); background:rgba(255,255,255,0.06); }
+  .view-tab.active{
+    background:var(--red);
+    color:#fff;
+    box-shadow:0 2px 10px rgba(229,9,20,0.4);
+  }
+
+  /* ---- MAP VIEW ---- */
+  #mapViewWrap{
+    display:none;
+    position:relative;
+    border-radius:12px;
+    overflow:hidden;
+    border:1px solid var(--border);
+    background:#0e0e0e;
+    box-shadow:var(--shadow);
+  }
+  #mapViewWrap.open{ display:block; }
+  #rentalMap{
+    width:100%;
+    height:580px;
+    background:#121212;
+  }
+  .map-toolbar{
+    position:absolute;
+    top:12px;
+    right:12px;
+    z-index:500;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .map-status-pill{
+    font-size:0.76rem;
+    font-weight:700;
+    color:#fff;
+    background:rgba(20,20,20,0.88);
+    border:1px solid rgba(255,255,255,0.18);
+    padding:6px 12px;
+    border-radius:999px;
+    backdrop-filter:blur(6px);
+  }
+  .map-style-btn{
+    font-family:'Open Sans',Arial,sans-serif;
+    font-size:0.76rem;
+    font-weight:700;
+    color:#fff;
+    background:rgba(20,20,20,0.88);
+    border:1px solid rgba(255,255,255,0.22);
+    padding:6px 12px;
+    border-radius:999px;
+    cursor:pointer;
+    backdrop-filter:blur(6px);
+    transition:background .15s, border-color .15s;
+  }
+  .map-style-btn:hover{
+    background:var(--red);
+    border-color:var(--red);
+  }
+  /* Dark theme overrides for MapLibre controls */
+  .maplibregl-ctrl-group{
+    background:#1c1c1c !important;
+    border:1px solid rgba(255,255,255,0.18) !important;
+    box-shadow:0 4px 14px rgba(0,0,0,0.5) !important;
+  }
+  .maplibregl-ctrl-group button{
+    background-color:transparent !important;
+  }
+  .maplibregl-ctrl-group button:hover{
+    background-color:rgba(229,9,20,0.85) !important;
+  }
+  .maplibregl-ctrl-group button + button{
+    border-top:1px solid rgba(255,255,255,0.12) !important;
+  }
+  .maplibregl-ctrl-group button span{
+    filter:invert(1);
+  }
+  .maplibregl-ctrl-attrib{
+    background:rgba(20,20,20,0.75) !important;
+    color:#999 !important;
+  }
+  .maplibregl-ctrl-attrib a{ color:#ccc !important; }
+
+  /* Custom clickable address pill markers (no price displayed) */
+  .nf-pin-icon{
+    background:none !important;
+    border:none !important;
+  }
+  .nf-pin{
+    position:relative;
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    padding:5px 10px;
+    border-radius:999px;
+    background:var(--red);
+    color:#fff;
+    font-family:'Open Sans',Arial,sans-serif;
+    font-size:0.74rem;
+    font-weight:800;
+    letter-spacing:0.1px;
+    white-space:nowrap;
+    border:2px solid #ffffff;
+    box-shadow:0 4px 14px rgba(0,0,0,0.65);
+    cursor:pointer;
+    transition:transform .16s ease, background .15s ease, box-shadow .16s ease;
+  }
+  .nf-pin::after{
+    content:'';
+    position:absolute;
+    left:50%;
+    bottom:-7px;
+    transform:translateX(-50%);
+    width:0;
+    height:0;
+    border-left:6px solid transparent;
+    border-right:6px solid transparent;
+    border-top:7px solid var(--red);
+  }
+  .nf-pin.soon{
+    background:#1f1f1f;
+    border-color:var(--red);
+    color:#fff;
+  }
+  .nf-pin.soon::after{
+    border-top-color:var(--red);
+  }
+  .nf-pin:hover{
+    transform:scale(1.08);
+    background:var(--red-hover);
+    box-shadow:0 8px 22px rgba(229,9,20,0.65);
+  }
+  .nf-pin.soon:hover{
+    background:var(--red);
+    border-color:#fff;
+  }
+  .nf-pin-dot{
+    width:6px;
+    height:6px;
+    border-radius:50%;
+    background:#fff;
+    flex-shrink:0;
+  }
+  /* MapLibre positions the wrapper; the inner pill is free to animate */
+  .nf-pin-wrap{
+    cursor:pointer;
+    padding-bottom:7px; /* room for the pointer, so its tip sits on the coordinate */
+  }
+  @media (max-width:680px){
+    #rentalMap{ height:460px; }
+    .view-tabs{ width:100%; }
+    .view-tab{ flex:1; justify-content:center; }
   }
   @media (max-width:680px){
     .filters{ gap:10px; padding:14px; }
@@ -259,220 +442,801 @@
     .filter-count{ margin-left:0; flex-basis:100%; padding-bottom:0; }
   }
 
-  .card-footer{
-    margin-top:auto; padding-top:10px;
-    display:flex; flex-direction:column; gap:8px;
+  /* ---- NETFLIX HORIZONTAL ROWS ---- */
+  #rentalRows{
+    display:flex;
+    flex-direction:column;
+    gap:36px;
   }
-  .card-btns{ display:flex; gap:8px; flex-wrap:wrap; }
-  /* Primary action takes its own row; Pictures and Walkthrough share the next */
-  .card .tour-btn{
+  .nf-row{
+    position:relative;
+    scroll-margin-top:20px;
+  }
+  .nf-row-head{
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+    margin:0 0 12px;
+  }
+  .nf-row-title{
+    font-size:1.3rem;
+    font-weight:800;
+    color:var(--text);
+    margin:0;
+    letter-spacing:-0.1px;
+  }
+  .nf-row-count{
+    font-size:0.75rem;
+    font-weight:700;
+    color:var(--text-dim);
+    text-transform:uppercase;
+    letter-spacing:0.6px;
+  }
+  .nf-carousel{
+    position:relative;
+  }
+  .nf-track{
+    display:flex;
+    gap:14px;
+    overflow-x:auto;
+    scroll-behavior:smooth;
+    scroll-snap-type:x proximity;
+    padding:14px 4px 18px;
+    margin:-14px -4px -18px;
+    scrollbar-width:none;
+    -webkit-overflow-scrolling:touch;
+  }
+  .nf-track::-webkit-scrollbar{ display:none; }
+
+  .row-arrow{
+    position:absolute;
+    top:0;
+    bottom:0;
+    width:46px;
+    z-index:20;
+    border:none;
+    background:rgba(20,20,20,0.72);
+    color:#fff;
+    font-size:1.9rem;
+    line-height:1;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    opacity:0;
+    transition:opacity .2s, background .15s;
+    backdrop-filter:blur(4px);
+  }
+  .row-arrow.prev{ left:-6px; border-radius:8px 0 0 8px; }
+  .row-arrow.next{ right:-6px; border-radius:0 8px 8px 0; }
+  .nf-carousel:hover .row-arrow{ opacity:1; }
+  .row-arrow:hover{ background:rgba(229,9,20,0.88); }
+  @media (hover:none){
+    .row-arrow{ display:none; }
+  }
+
+  /* ---- NETFLIX LISTING TILE ---- */
+  .nf-card-wrap{
+    flex:0 0 auto;
+    display:flex;
+    align-items:flex-end;
+    scroll-snap-align:start;
+  }
+  .nf-rank{
+    font-size:7.6rem;
+    font-weight:800;
+    line-height:0.78;
+    color:#141414;
+    -webkit-text-stroke:3px #595959;
+    letter-spacing:-6px;
+    margin-right:-14px;
+    user-select:none;
+    pointer-events:none;
+    z-index:1;
+    padding-bottom:6px;
+  }
+  .nf-card{
+    position:relative;
+    width:296px;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:8px;
+    overflow:hidden;
+    cursor:pointer;
+    z-index:2;
+    transition:transform .24s cubic-bezier(.22,1,.36,1), box-shadow .24s ease, border-color .2s ease;
+    display:flex;
+    flex-direction:column;
+  }
+  .nf-card:hover,
+  .nf-card:focus-visible{
+    transform:scale(1.06);
+    z-index:15;
+    box-shadow:0 16px 36px rgba(0,0,0,0.82);
+    border-color:rgba(229,9,20,0.75);
+    outline:none;
+  }
+  .nf-card.is-ranked{
+    width:255px;
+  }
+
+  .card-img-wrap{
+    position:relative;
+    width:100%;
+    aspect-ratio:16 / 10;
+    background:#0d0d0d;
+    flex-shrink:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+  }
+  .card-img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+    position:absolute;
+    inset:0;
+    transition:opacity .28s ease;
+  }
+  .card-img.fading{ opacity:0.25; }
+  .card-img-wrap::after{
+    content:'';
+    position:absolute;
+    inset:auto 0 0 0;
+    height:52%;
+    background:linear-gradient(180deg,transparent 0%,rgba(0,0,0,0.82) 100%);
+    pointer-events:none;
+    z-index:2;
+  }
+  .card-img-placeholder{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:8px;
+    color:#555;
+    font-size:0.72rem;
+    letter-spacing:0.5px;
+    text-transform:uppercase;
+    z-index:0;
+  }
+
+  .status-badge{
+    position:absolute;
+    top:10px;
+    left:10px;
+    z-index:4;
+    font-size:0.66rem;
+    font-weight:800;
+    letter-spacing:0.6px;
+    text-transform:uppercase;
+    padding:4px 9px;
+    border-radius:4px;
+    background:var(--red);
+    color:#fff;
+    box-shadow:0 2px 8px rgba(0,0,0,0.45);
+  }
+  .status-badge.soon{
+    background:rgba(20,20,20,0.86);
+    border:1px solid rgba(255,255,255,0.28);
+    color:#f0f0f0;
+  }
+  .price-pill{
+    position:absolute;
+    bottom:10px;
+    left:10px;
+    z-index:4;
+    font-size:1.05rem;
+    font-weight:800;
+    color:#fff;
+    text-shadow:0 2px 8px rgba(0,0,0,0.85);
+  }
+  .price-pill small{
+    font-size:0.72rem;
+    font-weight:600;
+    color:#d4d4d4;
+  }
+  .photo-count-pill{
+    position:absolute;
+    top:10px;
+    right:10px;
+    z-index:4;
+    font-size:0.66rem;
+    font-weight:700;
+    color:#fff;
+    background:rgba(0,0,0,0.72);
+    border:1px solid rgba(255,255,255,0.2);
+    padding:3px 7px;
+    border-radius:4px;
+  }
+  .slide-progress{
+    position:absolute;
+    left:10px;
+    right:10px;
+    bottom:4px;
+    z-index:5;
+    display:flex;
+    gap:4px;
+    opacity:0;
+    transition:opacity .2s;
+  }
+  .nf-card:hover .slide-progress.has-multi{ opacity:1; }
+  .slide-bar{
+    flex:1;
+    height:3px;
+    border-radius:2px;
+    background:rgba(255,255,255,0.3);
+    overflow:hidden;
+  }
+  .slide-bar.active{ background:var(--red); }
+
+  .nf-card-body{
+    padding:12px 14px 14px;
+    display:flex;
+    flex-direction:column;
+    gap:5px;
+    background:var(--surface);
+  }
+  .nf-card-addr{
+    font-size:0.9rem;
+    font-weight:700;
+    color:var(--text);
+    margin:0;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .nf-card-meta{
+    font-size:0.78rem;
+    color:var(--text-muted);
+    font-weight:600;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+  }
+  .nf-card-cta{
+    font-size:0.72rem;
+    font-weight:700;
+    color:var(--red);
+    opacity:0.85;
+    white-space:nowrap;
+  }
+  .nf-card:hover .nf-card-cta{ opacity:1; }
+
+  .empty-msg, .loading-msg, .error-msg{
+    font-size:0.9rem;
+    color:var(--text-muted);
+    padding:22px;
+    background:var(--surface);
+    border:1px dashed var(--border);
+    border-radius:8px;
+  }
+  .error-msg{
+    color:#ff8a8a;
+    border-color:rgba(229,9,20,0.45);
+    background:rgba(229,9,20,0.08);
+  }
+
+  /* ---- PROPERTY DETAILS MODAL ---- */
+  .modal-backdrop{
+    position:fixed;
+    inset:0;
+    z-index:1000;
+    background:rgba(0,0,0,0.82);
+    backdrop-filter:blur(6px);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    overflow-y:auto;
+  }
+  .modal-backdrop.open{ display:flex; }
+  .modal-dialog{
+    position:relative;
+    width:100%;
+    max-width:600px;
+    max-height:92vh;
+    overflow-y:auto;
+    background:#181818;
+    border:1px solid rgba(255,255,255,0.14);
+    border-radius:12px;
+    box-shadow:0 24px 64px rgba(0,0,0,0.85);
+    color:var(--text);
+    animation:modalPop .18s ease-out;
+  }
+  @keyframes modalPop{
+    from{ opacity:0; transform:scale(0.95) translateY(8px); }
+    to{ opacity:1; transform:scale(1) translateY(0); }
+  }
+  .modal-close{
+    position:absolute;
+    top:12px;
+    right:12px;
+    z-index:10;
+    width:36px;
+    height:36px;
+    border-radius:50%;
+    border:1px solid rgba(255,255,255,0.22);
+    background:rgba(20,20,20,0.85);
+    color:#fff;
+    font-size:1.35rem;
+    line-height:1;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition:background .15s, border-color .15s;
+  }
+  .modal-close:hover{
+    background:var(--red);
+    border-color:var(--red);
+  }
+  .modal-media{
+    position:relative;
+    width:100%;
+    height:260px;
+    background:#0d0d0d;
+    overflow:hidden;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .modal-media img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+  }
+  .modal-nav-btn{
+    position:absolute;
+    top:50%;
+    transform:translateY(-50%);
+    z-index:5;
+    width:38px;
+    height:38px;
+    border-radius:50%;
+    border:1px solid rgba(255,255,255,0.2);
+    background:rgba(0,0,0,0.7);
+    color:#fff;
+    font-size:1.3rem;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .modal-nav-btn:hover{ background:var(--red); border-color:var(--red); }
+  .modal-nav-btn.prev{ left:12px; }
+  .modal-nav-btn.next{ right:12px; }
+  .modal-photo-counter{
+    position:absolute;
+    bottom:10px;
+    right:12px;
+    z-index:5;
+    background:rgba(0,0,0,0.75);
+    color:#fff;
+    font-size:0.74rem;
+    font-weight:700;
+    padding:4px 9px;
+    border-radius:999px;
+    border:1px solid rgba(255,255,255,0.18);
+  }
+
+  .modal-body{
+    padding:18px 22px 22px;
+    display:flex;
+    flex-direction:column;
+    gap:9px;
+  }
+  .modal-rent{
+    font-size:2rem;
+    font-weight:800;
+    color:var(--red);
+    margin:0;
+    line-height:1.15;
+  }
+  .modal-rent small{
+    font-size:0.9rem;
+    font-weight:600;
+    color:var(--text-muted);
+  }
+  .modal-addr{
+    font-size:1.25rem;
+    font-weight:700;
+    color:var(--text);
+    margin:0;
+    line-height:1.35;
+  }
+  .modal-meta{
+    font-size:0.9rem;
+    font-weight:600;
+    color:var(--text-muted);
+  }
+  .modal-avail{
+    font-size:0.84rem;
+    color:#ffb3b7;
+    background:var(--red-soft);
+    border:1px solid var(--red-border);
+    border-radius:6px;
+    padding:7px 12px;
+    margin:0;
+    display:inline-block;
+    align-self:flex-start;
+  }
+  .modal-avail strong{ font-weight:700; color:#fff; }
+  .desc{
+    font-size:0.88rem;
+    color:#d4d4d4;
+    line-height:1.6;
+    margin:0;
+  }
+  .desc .desc-full{ display:none; }
+  .desc.open .desc-short{ display:none; }
+  .desc.open .desc-full{ display:inline; }
+  .desc-toggle{
+    display:inline;
+    background:none;
+    border:none;
+    padding:0;
+    margin-left:5px;
+    font-family:'Open Sans',Arial,sans-serif;
+    font-size:0.84rem;
+    font-weight:700;
+    color:var(--red);
+    cursor:pointer;
+    text-decoration:underline;
+  }
+  .desc-toggle:hover{ color:var(--red-hover); }
+
+  /* ---- NEARBY SCHOOLS (IN MODAL) ---- */
+  .schools{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    padding-top:6px;
+    border-top:1px solid var(--border);
+  }
+  .schools-label{
+    font-size:0.7rem;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    color:var(--text-dim);
+    margin:0;
+  }
+  .school-list{ display:flex; flex-direction:column; gap:8px; }
+  .school-row{ display:flex; align-items:flex-start; gap:10px; }
+  .school-score{
+    flex:0 0 auto;
+    display:inline-flex;
+    align-items:baseline;
+    justify-content:center;
+    min-width:38px;
+    height:24px;
+    padding:0 7px;
+    border-radius:12px;
+    font-size:0.78rem;
+    font-weight:700;
+    color:#fff;
+    line-height:24px;
+  }
+  .school-score em{ font-style:normal; font-size:0.6rem; font-weight:600; opacity:0.85; }
+  .school-info{ display:flex; flex-direction:column; min-width:0; }
+  .school-name{
+    font-size:0.86rem;
+    font-weight:700;
+    color:var(--text);
+    line-height:1.35;
+  }
+  .school-grades{
+    font-size:0.74rem;
+    color:var(--text-muted);
+    line-height:1.35;
+  }
+  .school-score.school-high{ background:#2e8b57; }
+  .school-score.school-mid { background:#c9961a; }
+  .school-score.school-low { background:#c44536; }
+  .school-score.school-na  { background:#555; }
+
+  /* ---- MODAL ACTION BUTTONS ---- */
+  .modal-footer{
+    padding-top:10px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .card-btns{ display:flex; gap:10px; flex-wrap:wrap; }
+  .tour-btn{
     flex:1 1 100%;
     display:inline-block;
     text-align:center;
-    background:var(--accent); color:#fff;
+    background:var(--red);
+    color:#fff;
     text-decoration:none;
     border:none;
-    padding:9px 14px; border-radius:6px;
-    font-family:'Open Sans',Arial,sans-serif;
-    font-size:0.82rem; font-weight:600; letter-spacing:0.3px;
+    padding:13px 16px;
+    border-radius:6px;
+    font-size:0.94rem;
+    font-weight:700;
+    letter-spacing:0.3px;
     cursor:pointer;
+    transition:background .15s;
   }
-  .card .tour-btn:hover{ background:var(--accent-dark); }
-  .card a.pics-btn,
-  .card a.video-btn{
+  .tour-btn:hover{ background:var(--red-hover); }
+  a.pics-btn,
+  a.video-btn{
     flex:1 1 0;
     min-width:0;
-    display:inline-block; text-align:center;
-    background:transparent;
+    display:inline-block;
+    text-align:center;
+    background:rgba(255,255,255,0.05);
     text-decoration:none;
-    padding:9px 8px; border-radius:6px;
-    font-family:'Open Sans',Arial,sans-serif;
-    font-size:0.8rem; font-weight:600; letter-spacing:0.2px;
+    padding:11px 10px;
+    border-radius:6px;
+    font-size:0.86rem;
+    font-weight:700;
     white-space:nowrap;
     transition:background .15s, color .15s, border-color .15s;
   }
-  .card a.pics-btn{ color:var(--accent); border:1.5px solid var(--accent); }
-  .card a.pics-btn:hover{ background:var(--accent); color:#fff; }
-  /* Video reads as a distinct action, not another gold link */
-  .card a.video-btn{ color:var(--charcoal); border:1.5px solid #c8d2da; }
-  .card a.video-btn:hover{ background:var(--charcoal); color:#fff; border-color:var(--charcoal); }
+  a.pics-btn{ color:#fff; border:1.5px solid var(--red); }
+  a.pics-btn:hover{ background:var(--red); color:#fff; }
+  a.video-btn{ color:#e5e5e5; border:1.5px solid rgba(255,255,255,0.28); }
+  a.video-btn:hover{ background:#fff; color:#141414; border-color:#fff; }
 
-  .empty-msg, .loading-msg, .error-msg{
-    font-family:'Open Sans',Arial,sans-serif;
-    font-size:0.9rem; color:var(--brown);
-    padding:20px; background:var(--warm-white);
-    border:1px dashed var(--border); border-radius:8px;
+  /* ---- HOW RENTING WITH US WORKS (BOTTOM SECTION, NETFLIX THEME) ---- */
+  .howitworks{
+    margin-top:72px;
+    padding-top:48px;
+    border-top:1px solid var(--border);
   }
-  .error-msg{ color:#a14747; border-color:#e0bcbc; background:#fdf3f3; }
-
-  /* HOW IT WORKS */
-  .howitworks{ margin-top:64px; }
   .steps-grid{
-    display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:18px;
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:18px;
   }
   .step-card{
-    background:var(--warm-white); border:1px solid var(--border);
-    border-radius:10px; padding:24px 20px; box-shadow:var(--shadow);
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:24px 20px;
+    box-shadow:var(--shadow);
   }
   .step-num{
-    font-family:'Georgia','Iowan Old Style', serif;
-    font-size:1.8rem; color:#c97a6b; margin:0 0 14px;
+    font-size:1.85rem;
+    font-weight:800;
+    color:var(--red);
+    margin:0 0 12px;
   }
-  .step-title{ font-size:1.05rem; font-weight:600; color:var(--charcoal); margin:0 0 12px; }
+  .step-title{
+    font-size:1.05rem;
+    font-weight:700;
+    color:var(--text);
+    margin:0 0 10px;
+  }
   .step-desc{
-    font-family:'Open Sans',Arial,sans-serif;
-    font-size:0.88rem; color:var(--brown); margin:0;
+    font-size:0.87rem;
+    color:var(--text-muted);
+    margin:0;
+    line-height:1.55;
   }
 
-  /* TENANT OFFERS */
+  /* ---- TENANT OFFERS ---- */
   .offers{
-    display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:28px;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:18px;
+    margin-top:28px;
   }
   @media (max-width:680px){ .offers{ grid-template-columns:1fr; } }
   .offer{
-    background:var(--warm-white);
+    background:var(--surface);
     border:1px solid var(--border);
-    border-left:4px solid var(--accent);
+    border-left:4px solid var(--red);
     border-radius:10px;
     padding:22px 24px;
     box-shadow:var(--shadow);
   }
   .offer-tag{
     display:inline-block;
-    font-family:'Open Sans',Arial,sans-serif;
-    font-size:0.68rem; font-weight:700; text-transform:uppercase; letter-spacing:1.2px;
-    color:var(--accent-dark); background:#f3ead9;
-    padding:4px 11px; border-radius:20px; margin-bottom:12px;
+    font-size:0.68rem;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:1.2px;
+    color:#fff;
+    background:var(--red);
+    padding:4px 11px;
+    border-radius:999px;
+    margin-bottom:12px;
   }
   .offer h3{
-    font-size:1.12rem; font-weight:600; color:var(--charcoal);
-    margin:0 0 9px; line-height:1.35;
+    font-size:1.15rem;
+    font-weight:700;
+    color:var(--text);
+    margin:0 0 9px;
+    line-height:1.35;
   }
   .offer p{
-    font-family:'Open Sans',Arial,sans-serif;
-    font-size:0.88rem; color:var(--brown); line-height:1.6; margin:0;
+    font-size:0.88rem;
+    color:var(--text-muted);
+    line-height:1.6;
+    margin:0;
   }
   .offer-list{
-    list-style:none; counter-reset:offer; margin:14px 0 0; padding:0;
-    display:flex; flex-direction:column; gap:10px;
+    list-style:none;
+    counter-reset:offer;
+    margin:14px 0 0;
+    padding:0;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
   }
   .offer-list li{
     counter-increment:offer;
-    position:relative; padding-left:30px;
-    font-family:'Open Sans',Arial,sans-serif;
-    font-size:0.86rem; color:var(--brown); line-height:1.55;
+    position:relative;
+    padding-left:30px;
+    font-size:0.86rem;
+    color:var(--text-muted);
+    line-height:1.55;
   }
   .offer-list li::before{
     content:counter(offer);
-    position:absolute; left:0; top:1px;
-    width:20px; height:20px; border-radius:50%;
-    background:#f3ead9; color:var(--accent-dark);
-    font-size:0.7rem; font-weight:700; line-height:20px; text-align:center;
+    position:absolute;
+    left:0;
+    top:1px;
+    width:20px;
+    height:20px;
+    border-radius:50%;
+    background:var(--red-soft);
+    border:1px solid var(--red-border);
+    color:var(--red);
+    font-size:0.7rem;
+    font-weight:700;
+    line-height:18px;
+    text-align:center;
   }
-  .offer-list strong{ color:var(--charcoal); font-weight:700; }
+  .offer-list strong{ color:var(--text); font-weight:700; }
   .offer-note{
-    font-family:'Open Sans',Arial,sans-serif;
-    font-size:0.76rem; color:#8a95a0; line-height:1.5;
-    margin:14px 0 0; padding-top:12px;
+    font-size:0.76rem;
+    color:var(--text-dim);
+    line-height:1.5;
+    margin:14px 0 0;
+    padding-top:12px;
     border-top:1px solid var(--border);
   }
 
-  /* CUSTOMISE CALLOUT */
+  /* ---- CUSTOMISE CALLOUT ---- */
   .custom-banner{
-    display:flex; align-items:center; gap:12px;
-    margin-top:28px; padding:16px 20px;
-    background:#f3ead9; border:1px solid #e0ccaa; border-radius:10px;
-    font-family:'Open Sans',Arial,sans-serif;
-    font-size:0.92rem; color:#6b5533;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-top:28px;
+    padding:16px 20px;
+    background:var(--red-soft);
+    border:1px solid var(--red-border);
+    border-radius:10px;
+    font-size:0.92rem;
+    color:#e5e5e5;
   }
-  .custom-banner svg{ width:22px; height:22px; flex-shrink:0; color:var(--accent-dark); }
-  .custom-banner strong{ color:var(--accent-dark); }
+  .custom-banner svg{ width:22px; height:22px; flex-shrink:0; color:var(--red); }
+  .custom-banner strong{ color:#fff; }
 
-  /* BOOKING CTA — one centred block; the section has a single job */
+  /* ---- BOOKING CTA ---- */
   .contact{
-    max-width:720px; margin:72px auto 0; padding:0 24px;
+    max-width:720px;
+    margin:68px auto 0;
+    padding:0 12px;
     scroll-margin-top:20px;
   }
   .booking-card{
-    background:var(--warm-white);
+    background:linear-gradient(145deg,#1f1f1f 0%,#141414 100%);
     border:1px solid var(--border);
     border-radius:14px;
-    padding:48px 40px 42px;
+    padding:46px 38px 40px;
     box-shadow:var(--shadow);
     text-align:center;
   }
   .booking-eyebrow{
     display:inline-block;
-    font-family:'Open Sans',Arial,sans-serif;
-    font-size:0.68rem; font-weight:700; letter-spacing:2px; text-transform:uppercase;
-    color:var(--accent-dark); background:#f3ead9;
-    padding:5px 14px; border-radius:20px; margin-bottom:18px;
+    font-size:0.68rem;
+    font-weight:700;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color:#fff;
+    background:var(--red);
+    padding:5px 14px;
+    border-radius:999px;
+    margin-bottom:18px;
   }
   .booking-card h2{
-    font-size:1.9rem; font-weight:600; color:var(--charcoal);
-    margin:0 0 12px; line-height:1.2;
+    font-size:1.95rem;
+    font-weight:800;
+    color:var(--text);
+    margin:0 0 12px;
+    line-height:1.2;
   }
   .booking-lead{
-    font-family:'Open Sans',Arial,sans-serif;
-    font-size:0.97rem; color:var(--brown); line-height:1.65;
-    margin:0 auto 28px; max-width:430px;
+    font-size:0.97rem;
+    color:var(--text-muted);
+    line-height:1.65;
+    margin:0 auto 28px;
+    max-width:440px;
   }
   .booking-btn{
-    display:inline-flex; align-items:center; gap:9px;
-    background:var(--accent); color:#fff; text-decoration:none;
-    padding:16px 38px; border-radius:9px;
-    font-family:'Open Sans',Arial,sans-serif;
-    font-size:1.02rem; font-weight:700; letter-spacing:0.2px;
-    box-shadow:0 4px 14px rgba(184,151,90,0.35);
+    display:inline-flex;
+    align-items:center;
+    gap:9px;
+    background:var(--red);
+    color:#fff;
+    text-decoration:none;
+    padding:16px 38px;
+    border-radius:8px;
+    font-size:1.02rem;
+    font-weight:700;
+    letter-spacing:0.2px;
+    box-shadow:0 6px 20px rgba(229,9,20,0.4);
     transition:background .15s, transform .12s, box-shadow .15s;
   }
   .booking-btn:hover{
-    background:var(--accent-dark); transform:translateY(-2px);
-    box-shadow:0 8px 22px rgba(184,151,90,0.45);
+    background:var(--red-hover);
+    transform:translateY(-2px);
+    box-shadow:0 10px 28px rgba(229,9,20,0.55);
   }
   .booking-note{
-    font-family:'Open Sans',Arial,sans-serif;
-    font-size:0.86rem; color:var(--brown);
-    margin:22px 0 0; padding-top:20px;
+    font-size:0.86rem;
+    color:var(--text-muted);
+    margin:22px 0 0;
+    padding-top:20px;
     border-top:1px solid var(--border);
   }
-  .booking-note a{ color:var(--accent-dark); font-weight:700; text-decoration:none; }
+  .booking-note a{ color:var(--red); font-weight:700; text-decoration:none; }
   .booking-note a:hover{ text-decoration:underline; }
-  @media (max-width:560px){
-    .booking-card{ padding:34px 22px 30px; }
-    .booking-card h2{ font-size:1.55rem; }
-    .booking-btn{ width:100%; justify-content:center; padding:15px 20px; }
-  }
-
 
   footer{
-    text-align:center; padding:28px 24px 40px;
-    font-family:'Open Sans',Arial,sans-serif;
-    font-size:0.78rem; color:var(--brown);
+    text-align:center;
+    padding:28px 24px 40px;
+    font-size:0.78rem;
+    color:var(--text-dim);
+    border-top:1px solid var(--border);
   }
 
   @media (max-width:680px){
-    header{ padding:16px 20px 16px; }
-    header .brand{ font-size:1.9rem; }
-    header .sub{ font-size:0.88rem; margin-top:6px; }
-    header .header-pill{ margin-top:10px; padding:5px 14px; font-size:0.82rem; }
+    header{ padding:18px 16px 16px; }
+    header .brand{ font-size:1.85rem; }
+    header .sub{ font-size:0.86rem; margin-top:6px; }
+    .cat-nav{ margin-top:14px; gap:6px; }
+    .cat-pill{ padding:5px 11px; font-size:0.75rem; }
+    main{ padding:22px 16px 60px; }
     .trust-grid{
-      display:flex; flex-wrap:nowrap; overflow-x:auto; gap:10px;
-      margin-bottom:20px; padding-bottom:6px;
-      -webkit-overflow-scrolling:touch; scrollbar-width:none;
+      display:flex;
+      flex-wrap:nowrap;
+      overflow-x:auto;
+      gap:10px;
+      margin-bottom:24px;
+      padding-bottom:6px;
+      -webkit-overflow-scrolling:touch;
+      scrollbar-width:none;
     }
     .trust-grid::-webkit-scrollbar{ display:none; }
-    .trust-card{ flex:0 0 auto; width:140px; padding:14px 10px; gap:8px; }
+    .trust-card{ flex:0 0 auto; width:142px; padding:14px 10px; gap:8px; }
     .trust-card .icon{ width:36px; height:36px; }
     .trust-card .icon svg{ width:18px; height:18px; }
     .trust-card .trust-title{ font-size:0.75rem; margin:0; line-height:1.25; }
     .trust-card .trust-desc{ display:none; }
-    main{ padding:24px 16px 60px; }
-    .steps-grid{ grid-template-columns:repeat(4,1fr); gap:8px; }
-    .step-card{ padding:12px 6px; text-align:center; }
-    .step-num{ font-size:1.1rem; margin:0 0 4px; }
-    .step-title{ font-size:0.72rem; margin:0; line-height:1.25; }
-    .step-desc{ display:none; }
+    .nf-card{ width:252px; }
+    .nf-card.is-ranked{ width:222px; }
+    .nf-rank{ font-size:6rem; margin-right:-12px; }
+    .steps-grid{ grid-template-columns:repeat(2,1fr); gap:10px; }
+    .step-card{ padding:16px 14px; }
+    .step-num{ font-size:1.3rem; margin:0 0 6px; }
+    .step-title{ font-size:0.88rem; margin:0 0 6px; }
+    .step-desc{ font-size:0.78rem; }
+    .booking-card{ padding:34px 20px 30px; }
+    .booking-card h2{ font-size:1.55rem; }
+    .booking-btn{ width:100%; justify-content:center; padding:15px 20px; }
+    .modal-body{ padding:18px 18px 22px; }
+    .modal-rent{ font-size:1.65rem; }
+    .modal-addr{ font-size:1.08rem; }
   }
 </style>
 </head>
@@ -481,6 +1245,15 @@
 <header>
   <h1 class="brand">Fay<span>Sky</span> Rentals</h1>
   <p class="sub">Move-in ready rental homes across Fayetteville, Hope Mills and Raeford.</p>
+  <nav class="cat-nav" id="catNav" aria-label="Browse by category">
+    <a class="cat-pill featured" data-row="row-top" href="#row-top">Top Homes</a>
+    <a class="cat-pill" data-row="row-1br" href="#row-1br">1 Bedroom</a>
+    <a class="cat-pill" data-row="row-2br" href="#row-2br">2 Bedroom</a>
+    <a class="cat-pill" data-row="row-3br" href="#row-3br">3 Bedroom</a>
+    <a class="cat-pill" data-row="row-4br" href="#row-4br">4 Bedroom</a>
+    <a class="cat-pill" data-row="row-5br" href="#row-5br">5 Bedroom</a>
+    <a class="cat-pill" data-row="row-6br" href="#row-6br">6 Bedroom</a>
+  </nav>
 </header>
 
 <main>
@@ -525,8 +1298,22 @@
   </div>
 
   <section class="section" id="section-rentals">
-    <h2 class="section-title">Available Rentals <span class="badge" id="countBadge">Updating&hellip;</span></h2>
-    <p class="section-sub">Fully renovated homes ready to move into. Tap through for photos, or request a showing.</p>
+    <div class="section-head-row">
+      <div>
+        <h2 class="section-title">Available Rentals <span class="badge" id="countBadge">Updating&hellip;</span></h2>
+        <p class="section-sub" id="viewSubText">Hover any home to preview photos. Click a listing for full details, nearby schools, and inquiries.</p>
+      </div>
+      <div class="view-tabs" role="tablist" aria-label="Listing view mode">
+        <button type="button" class="view-tab active" id="tabList" role="tab" aria-selected="true" onclick="setViewMode('list')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="7" height="7" rx="1"/><rect x="14" y="4" width="7" height="7" rx="1"/><rect x="3" y="13" width="7" height="7" rx="1"/><rect x="14" y="13" width="7" height="7" rx="1"/></svg>
+          List View
+        </button>
+        <button type="button" class="view-tab" id="tabMap" role="tab" aria-selected="false" onclick="setViewMode('map')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
+          Map View
+        </button>
+      </div>
+    </div>
 
     <div class="filters" id="filterBar" style="display:none;">
       <div class="filter-field">
@@ -537,6 +1324,8 @@
           <option value="2">2+</option>
           <option value="3">3+</option>
           <option value="4">4+</option>
+          <option value="5">5+</option>
+          <option value="6">6+</option>
         </select>
       </div>
       <div class="filter-field">
@@ -563,7 +1352,15 @@
       <span class="filter-count" id="filterCount"></span>
     </div>
 
-    <div class="grid" id="rentalGrid"><div class="loading-msg">Loading rentals&hellip;</div></div>
+    <div id="rentalRows"><div class="loading-msg">Loading rentals&hellip;</div></div>
+
+    <div id="mapViewWrap" aria-label="Rental homes map">
+      <div class="map-toolbar">
+        <span class="map-status-pill" id="mapStatusPill">Loading map&hellip;</span>
+        <button type="button" class="map-style-btn" id="mapStyleBtn" onclick="toggleMapTheme()">Dark Map</button>
+      </div>
+      <div id="rentalMap"></div>
+    </div>
   </section>
 
   <section class="howitworks">
@@ -623,14 +1420,14 @@
 
   <section class="contact" id="contact">
     <div class="booking-card">
-      <span class="booking-eyebrow">Viewings</span>
-      <h2>Come and see it</h2>
+      <span class="booking-eyebrow">Get Started</span>
+      <h2>Interested in a home?</h2>
       <p class="booking-lead">
-        Pick a 15-minute slot that works for you and we'll meet you at the home.
-        No forms, no waiting on a reply.
+        Fill out our quick preliminary interest form and our team will reach out
+        with matching homes and next steps.
       </p>
-      <a class="booking-btn" href="https://cal.com/sky-rei-llc-bchwca/15min" target="_blank" rel="noopener">
-        &#128197; Book a Showing
+      <a class="booking-btn" href="https://docs.google.com/forms/d/e/1FAIpQLSfEkpTPifnx1biRtYohFq6Ohy37hCqc4RgJ8Al0ZYvk9pnTww/viewform" target="_blank" rel="noopener">
+        Inquire Now
       </a>
       <p class="booking-note">
         Questions first? Call <a href="tel:+19103902910">(910) 390-2910</a>
@@ -643,31 +1440,43 @@
   &copy; <span id="year"></span> Fay Sky Homes
 </footer>
 
+<!-- Property Details Modal -->
+<div class="modal-backdrop" id="propModal" role="dialog" aria-modal="true" aria-labelledby="modalAddr">
+  <div class="modal-dialog" onclick="event.stopPropagation()">
+    <button type="button" class="modal-close" id="modalCloseBtn" aria-label="Close details">&times;</button>
+    <div class="modal-media" id="modalMedia"></div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
 <script>
   /* ============================================================
-     Fay Sky Homes — Rentals
-     Reads the "Rental listings" tab of the Fund Management sheet.
-     Expected columns (matched BY HEADER NAME, so order can change):
-       # | Property | Available Date | Bed | Bath | Sq ft |
-       Monthly Rent | Card Image link | Pictures link | Short Description
-     The sheet must be shared as "Anyone with the link can view".
+     Fay Sky Homes — Rentals (Netflix-Style Layout)
+     Reads the Rental Listings Google Sheet (gid=0).
+     Expected columns (matched BY HEADER NAME):
+       Property | Available Date | Bed | Bath | Sq ft | Monthly Rent |
+       Card Image link | Pictures link (CompanyCam public gallery) |
+       zillow link (used for Pictures button; hidden if blank) |
+       Video Link | Short Description | Top Homes (Yes / 1-10) |
+       School columns (P to 5 / 6 to 8 / 9 to 12 name & rating)
      ============================================================ */
-  const SHEET_ID   = "1uRR4IZaqn5nLMKHUq8UyGfvnZfSxMyLorvjBx9D2nJw";
-  const RENTAL_TAB = "Rental Listings";   // must match the tab name exactly (case-sensitive)
+  const SHEET_ID   = "1yOGWcZU_h2wn9tvfvHat0FLOSWIK2QB5JEHPYeP03EM";
+  const SHEET_GID  = "0";
 
-  /* Addressed by tab NAME rather than gid: gids belong to one specific
-     spreadsheet, so they break as soon as the data moves to a new file.
-     The name survives that. */
   const SOURCES = [
-    { label: 'tab name "' + RENTAL_TAB + '"',
-      url: `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(RENTAL_TAB)}` }
+    { label: 'sheet gid ' + SHEET_GID + ' (gviz)',
+      url: `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=${SHEET_GID}` },
+    { label: 'sheet gid ' + SHEET_GID + ' (export)',
+      url: `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${SHEET_GID}` }
   ];
+
+  const INQUIRY_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSfEkpTPifnx1biRtYohFq6Ohy37hCqc4RgJ8Al0ZYvk9pnTww/viewform";
 
   function escapeHtml(str){
     return (str || "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   }
 
-  // Full RFC4180 parser — handles quoted multi-line cells
+  // Full RFC4180 CSV parser — handles quoted multi-line cells
   function parseCsv(text){
     const rows = [];
     let row = [], cur = '', inQ = false;
@@ -692,7 +1501,6 @@
 
   const normHeader = s => (s || '').toUpperCase().replace(/\s+/g, '');
 
-  // Locate columns by header name so inserting/moving columns can't break this
   function findCols(headerCells){
     const norm = (headerCells || []).map(normHeader);
     const find = pred => norm.findIndex(pred);
@@ -703,12 +1511,17 @@
       bath:     find(h => h.startsWith('BATH')),
       sqft:     find(h => h.includes('SQFT') || h.includes('SQUAREFEET')),
       rent:     find(h => h.includes('RENT')),
-      image:    find(h => h.includes('CARDIMAGE') || h.includes('IMAGE')),
-      pictures: find(h => h.includes('PICTURE') || h.includes('PHOTO')),
+      image:    find(h => h.includes('CARDIMAGE') || (h.includes('IMAGE') && !h.includes('GALLERY'))),
+      gallery:  find(h => h.includes('GALLERY') || h.includes('EXTRAIMAGE') || h.includes('HOVERPHOTO')),
+      pictures: find(h => h.includes('PICTURE') || h.includes('PHOTO') || h.includes('COMPANYCAM')),
+      zillow:   find(h => h.includes('ZILLOW')),
       desc:     find(h => h.includes('DESCRIPTION')),
       video:    find(h => h.includes('VIDEO')),
-      // School columns — band token is the trailing grade only ("TO5"/"TO8"/
-      // "TO12") so "P to 5", "PK to 5" and "K to 5" all match.
+      topHome:  find(h => h.includes('TOPHOME') || h === 'TOP' || h.includes('FEATURED') || h.includes('TOPPICK')),
+      // Either one combined "Latitude, Longitude" cell, or separate Lat / Lng columns
+      latlng:   find(h => h.includes('LATITUDE') && h.includes('LONGITUDE')),
+      lat:      find(h => (h === 'LAT' || h === 'LATITUDE')),
+      lng:      find(h => (h === 'LNG' || h === 'LON' || h === 'LONGITUDE')),
       elemName:   find(h => h.includes('SCHOOL') && h.includes('TO5')  && !h.includes('RATING')),
       elemRating: find(h => h.includes('RATING') && h.includes('TO5')),
       midName:    find(h => h.includes('SCHOOL') && h.includes('TO8')  && !h.includes('RATING')),
@@ -726,6 +1539,65 @@
     return -1;
   }
 
+  function driveFileId(raw){
+    if (!raw) return '';
+    const m = raw.match(/\/d\/([a-zA-Z0-9_-]+)/);
+    if (m) return m[1];
+    const m2 = raw.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+    if (m2) return m2[1];
+    return '';
+  }
+
+  function driveImgUrl(raw){
+    if (!raw) return '';
+    const id = driveFileId(raw);
+    return id ? `https://lh3.googleusercontent.com/d/${id}=w800` : raw;
+  }
+
+  function driveImgFallback(raw){
+    const id = driveFileId(raw);
+    return id ? `https://drive.google.com/thumbnail?id=${id}&sz=w800` : '';
+  }
+
+  function driveVideoUrl(raw){
+    const t = (raw || '').trim();
+    if (!t) return '';
+    if (/\/file\/d\//.test(t)) return t.replace(/\/(view|preview|edit)\b.*$/, '/view');
+    const m = t.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+    return m ? `https://drive.google.com/file/d/${m[1]}/view` : t;
+  }
+
+  function splitUrls(cell){
+    if (!cell) return [];
+    return cell
+      .split(/[\n,|]+/)
+      .map(s => s.trim())
+      .filter(s => /^https?:\/\//i.test(s));
+  }
+
+  function parseTopRank(val){
+    const s = (val || '').trim().toLowerCase();
+    if (!s || s === 'no' || s === 'false' || s === '0') return null;
+    const n = parseInt(s, 10);
+    if (!isNaN(n) && n > 0) return n;
+    if (/^(yes|true|y|x|top|featured|✓|✔)/.test(s)) return 999;
+    return null;
+  }
+
+  // Reads coordinates from a combined "lat, lng" cell, or from separate lat / lng cells
+  function parseCoords(combined, latCell, lngCell){
+    let lat = NaN, lng = NaN;
+    if (combined){
+      const parts = combined.split(/[,\s]+/).filter(Boolean).map(Number);
+      if (parts.length >= 2){ lat = parts[0]; lng = parts[1]; }
+    }
+    if (isNaN(lat) || isNaN(lng)){
+      lat = parseFloat(latCell);
+      lng = parseFloat(lngCell);
+    }
+    return { lat, lng };
+  }
+
   function parseRentalCsv(csvText){
     const rows = parseCsv(csvText);
     const hi = headerRowIndex(rows);
@@ -733,22 +1605,34 @@
     const cols = findCols(rows[hi].map(x => (x || '').trim()));
     const out = [];
     for (let i = hi + 1; i < rows.length; i++){
-      const raw = rows[i];
-      const t = raw.map(c => (c || '').trim());
+      const t = rows[i].map(c => (c || '').trim());
       const at = j => (j >= 0 ? (t[j] || '') : '');
       const address = at(cols.property);
       if (!address) continue;
+
+      const primaryImg = at(cols.image);
+      const extraImgs = splitUrls(at(cols.gallery)).map(driveImgUrl);
+      const photos = [];
+      if (primaryImg) photos.push(driveImgUrl(primaryImg));
+      extraImgs.forEach(u => { if (u && !photos.includes(u)) photos.push(u); });
+
       out.push({
+        id: out.length,
         address,
         avail:    at(cols.avail),
         bed:      at(cols.bed),
         bath:     at(cols.bath),
         sqft:     at(cols.sqft),
         rent:     at(cols.rent),
-        image:    at(cols.image),
+        image:    primaryImg,
         pictures: at(cols.pictures),
+        zillow:   at(cols.zillow),
+        photos,
+        fullPhotos: [...photos],
         desc:     at(cols.desc),
         video:    at(cols.video),
+        topRank:  parseTopRank(at(cols.topHome)),
+        ...parseCoords(at(cols.latlng), at(cols.lat), at(cols.lng)),
         schoolElem:       at(cols.elemName),
         schoolElemRating: at(cols.elemRating),
         schoolMid:        at(cols.midName),
@@ -760,44 +1644,6 @@
     return out;
   }
 
-  // Google Drive share link -> displayable thumbnail
-  // Extracts the Drive file id from any of the share-link shapes
-  function driveFileId(raw){
-    if (!raw) return '';
-    const m = raw.match(/\/d\/([a-zA-Z0-9_-]+)/);
-    if (m) return m[1];
-    const m2 = raw.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-    if (m2) return m2[1];
-    return '';
-  }
-
-  /* Primary image URL. lh3.googleusercontent.com is Google's image CDN and is
-     currently the reliable way to hotlink Drive images — the older
-     /thumbnail endpoint rate-limits once a page loads ~10+ images, which is
-     why every photo failed at once. */
-  function driveImgUrl(raw){
-    if (!raw) return '';
-    const id = driveFileId(raw);
-    return id ? `https://lh3.googleusercontent.com/d/${id}=w600` : raw;
-  }
-
-  // Tried automatically if the CDN URL fails, before giving up to the placeholder
-  function driveImgFallback(raw){
-    const id = driveFileId(raw);
-    return id ? `https://drive.google.com/thumbnail?id=${id}&sz=w600` : '';
-  }
-
-
-  /* Drive video link -> the /view player page, so it opens in Drive's
-     viewer rather than downloading. Folder and non-Drive links pass through. */
-  function driveVideoUrl(raw){
-    const t = (raw || '').trim();
-    if (!t) return '';
-    if (/\/file\/d\//.test(t)) return t.replace(/\/(view|preview|edit)\b.*$/, '/view');
-    const m = t.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-    return m ? `https://drive.google.com/file/d/${m[1]}/view` : t;
-  }
-
   function money(v){
     const s = (v || '').trim();
     if (!s) return '';
@@ -806,28 +1652,24 @@
     return isNaN(n) ? s : '$' + n.toLocaleString('en-US');
   }
 
-  function propDetails(r){
+  function propDetailsText(r){
     const parts = [];
-    if (r.bed)  parts.push(`${escapeHtml(r.bed)} bd`);
-    if (r.bath) parts.push(`${escapeHtml(r.bath)} ba`);
-    if (r.sqft) parts.push(`${escapeHtml(r.sqft)} sqft`);
-    return parts.length ? `<span class="prop-details">${parts.join(' &middot; ')}</span>` : '';
+    if (r.bed)  parts.push(`${r.bed} bd`);
+    if (r.bath) parts.push(`${r.bath} ba`);
+    if (r.sqft) parts.push(`${r.sqft} sqft`);
+    return parts.join(' \u00b7 ');
   }
 
-  // "Available now" if the date has passed or the cell says so
   function availability(r){
     const s = (r.avail || '').trim();
     if (!s) return { now: true, label: 'Available now' };
     if (/now|immediate|current/i.test(s)) return { now: true, label: 'Available now' };
 
-    /* Only parse strings that are genuinely date-shaped. JS Date is lenient
-       enough to turn "Spring 2027" into Jan 1 2027, which would advertise a
-       precise date nobody promised — free text is passed through verbatim. */
     const dateLike =
-      /^\d{4}-\d{1,2}-\d{1,2}/.test(s) ||                              // 2026-10-01
-      /^\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}/.test(s) ||                  // 10/01/2026
-      /^[A-Za-z]{3,9}\.?\s+\d{1,2},?\s*\d{4}/.test(s) ||               // Oct 1, 2026
-      /^\d{1,2}\s+[A-Za-z]{3,9}\.?,?\s*\d{4}/.test(s);                 // 1 Oct 2026
+      /^\d{4}-\d{1,2}-\d{1,2}/.test(s) ||
+      /^\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}/.test(s) ||
+      /^[A-Za-z]{3,9}\.?\s+\d{1,2},?\s*\d{4}/.test(s) ||
+      /^\d{1,2}\s+[A-Za-z]{3,9}\.?,?\s*\d{4}/.test(s);
 
     if (dateLike){
       const d = new Date(s);
@@ -840,7 +1682,7 @@
     return { now: false, label: 'Available ' + s };
   }
 
-  const DESC_MAX = 170;
+  const DESC_MAX = 220;
   function truncateAt(str, max){
     const s = (str || '').trim();
     if (s.length <= max) return null;
@@ -866,16 +1708,14 @@
     btn.textContent = open ? 'Read less' : 'Read more';
   }
 
-  /* ---- Nearby schools (same treatment as the sales page) ---- */
   function makeSchool(name, ratingCell){
     const n = (name || '').trim();
     if (!n) return null;
     const raw = (ratingCell || '').replace(/\/\s*10\s*$/, '').trim();
-    const num = raw === '' ? null : Number(raw);
-    return { name: n, rating: (num !== null && !isNaN(num)) ? num : null };
+    const nVal = raw === '' ? null : Number(raw);
+    return { name: n, rating: (nVal !== null && !isNaN(nVal)) ? nVal : null };
   }
 
-  // GreatSchools banding: 8-10 above average, 5-7 average, 1-4 below
   function ratingTier(rating){
     if (rating === null) return 'na';
     if (rating >= 8) return 'high';
@@ -909,30 +1749,281 @@
       <div class="school-list">${rows}</div></div>`;
   }
 
-  function cardImgWrap(r, availLabel, isNow, idx){
-    const url = driveImgUrl(r.image);
-    const placeholder = `<div class="card-img-placeholder">
-      <svg width="56" height="56" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M8 28L28 10L48 28V48H36V36H20V48H8V28Z" fill="#b8a898" stroke="#9a9080" stroke-width="1.5" stroke-linejoin="round"/>
-        <rect x="22" y="36" width="12" height="12" rx="1" fill="#9a9080"/>
-        <rect x="12" y="30" width="8" height="7" rx="1" fill="#c8bfb0"/>
-        <rect x="36" y="30" width="8" height="7" rx="1" fill="#c8bfb0"/>
-      </svg>
-      <span>Photo coming soon</span>
-    </div>`;
-    const img = url
-      ? `<img class="card-img" src="${escapeHtml(url)}" data-alt="${escapeHtml(driveImgFallback(r.image))}" alt="${escapeHtml(r.address)}" ${idx < 3 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"'} decoding="async" onerror="if(!this.dataset.fb &amp;&amp; this.dataset.alt){this.dataset.fb=1;this.src=this.dataset.alt;}else{this.style.display='none';}">`
-      : '';
-    return `<div class="card-img-wrap">${placeholder}${img}<span class="status-badge ${isNow ? '' : 'soon'}">${escapeHtml(isNow ? 'Available now' : 'Coming soon')}</span></div>`;
+  function inquiryUrl(){
+    return INQUIRY_FORM_URL;
   }
 
-  /* ---- Filtering ---- */
-  // Pulls a number out of sheet values like "3.0", "2.5 ba", "1,450"
   function num(v){
     const n = parseFloat(String(v || '').replace(/[^0-9.]/g, ''));
     return isNaN(n) ? null : n;
   }
 
+  /* ---- CompanyCam Direct Gallery Loader (CORS-enabled by CompanyCam) ---- */
+  const ccCache = new Map();
+  const ccInflight = new Map();
+
+  function parseCompanyCamHtml(html){
+    const matches = html.match(/https:\/\/img\.companycam\.com\/[^"'\s<>\\]+/gi) || [];
+    const byKey = new Map();
+    for (const url of matches){
+      // Each photo appears in 250x250, 400x400, and 4032x4032 with the same trailing base64 S3 key
+      const m = url.match(/\/rs:fit:(\d+):\d+\/q:\d+\/(.+)$/);
+      const size = m ? parseInt(m[1], 10) : 0;
+      const key = m ? m[2] : url;
+      if (!byKey.has(key)) byKey.set(key, { thumb: '', full: '' });
+      const entry = byKey.get(key);
+      if (size === 400) entry.thumb = url;
+      else if (size >= 1000) entry.full = url;
+      else if (!entry.thumb && size > 0) entry.thumb = url;
+    }
+    const thumbs = [];
+    const fulls = [];
+    for (const { thumb, full } of byKey.values()){
+      const t = thumb || full;
+      const f = full || thumb;
+      if (t){ thumbs.push(t); fulls.push(f); }
+    }
+    return { thumbs: thumbs.slice(0, 20), fulls: fulls.slice(0, 20) };
+  }
+
+  function fetchCompanyCamGallery(galleryUrl){
+    if (ccCache.has(galleryUrl)) return Promise.resolve(ccCache.get(galleryUrl));
+    if (ccInflight.has(galleryUrl)) return ccInflight.get(galleryUrl);
+
+    const p = fetch(galleryUrl, { mode: 'cors' })
+      .then(res => res.ok ? res.text() : '')
+      .then(html => {
+        const parsed = html ? parseCompanyCamHtml(html) : { thumbs: [], fulls: [] };
+        ccCache.set(galleryUrl, parsed);
+        ccInflight.delete(galleryUrl);
+        return parsed;
+      })
+      .catch(err => {
+        console.warn('CompanyCam gallery fetch failed:', galleryUrl, err);
+        ccInflight.delete(galleryUrl);
+        return { thumbs: [], fulls: [] };
+      });
+
+    ccInflight.set(galleryUrl, p);
+    return p;
+  }
+
+  function syncCardsForRental(r){
+    const cards = document.querySelectorAll(`.nf-card[data-rental-id="${r.id}"]`);
+    cards.forEach(card => {
+      const wrap = card.querySelector('.card-img-wrap');
+      if (!wrap) return;
+
+      // If card had no Card Image link, or its Drive cover image failed to load, use first CompanyCam photo
+      const existingImg = wrap.querySelector('.card-img');
+      if (!existingImg && r.photos.length){
+        const img = document.createElement('img');
+        img.className = 'card-img';
+        img.src = r.photos[0];
+        img.alt = r.address;
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        img.onerror = function(){ this.style.display = 'none'; };
+        const badge = wrap.querySelector('.status-badge');
+        wrap.insertBefore(img, badge || null);
+      } else if (existingImg && existingImg.style.display === 'none' && r.photos.length > 1){
+        existingImg.dataset.fb = '1';
+        existingImg.src = r.photos[1];
+        existingImg.style.display = '';
+      }
+
+      // Update or add photo count pill
+      if (r.photos.length > 1){
+        let pill = wrap.querySelector('.photo-count-pill');
+        if (!pill){
+          pill = document.createElement('span');
+          pill.className = 'photo-count-pill';
+          wrap.appendChild(pill);
+        }
+        pill.textContent = `${r.photos.length} photos`;
+
+        const prog = wrap.querySelector('.slide-progress');
+        if (prog){
+          prog.classList.add('has-multi');
+          prog.innerHTML = buildProgressBars(r.photos.length, 0);
+        }
+      }
+    });
+  }
+
+  async function ensureCompanyCamPhotos(r){
+    if (!r || !r.pictures || !/companycam\.com/i.test(r.pictures)) return;
+    if (r._ccLoaded) return;
+    r._ccLoaded = true;
+
+    const { thumbs, fulls } = await fetchCompanyCamGallery(r.pictures);
+    thumbs.forEach((t, i) => {
+      if (t && !r.photos.includes(t)){
+        r.photos.push(t);
+        r.fullPhotos.push(fulls[i] || t);
+      }
+    });
+    // Preload first few hover thumbnails for instant cycling
+    thumbs.slice(0, 6).forEach(u => { const im = new Image(); im.src = u; });
+    syncCardsForRental(r);
+  }
+
+  function preloadAllCompanyCam(rows){
+    rows.forEach(r => {
+      if (r.pictures && /companycam\.com/i.test(r.pictures)){
+        ensureCompanyCamPhotos(r);
+      }
+    });
+  }
+
+  /* ---- Hover Slideshow Controller ---- */
+  const hoverTimers = new WeakMap();
+
+  function buildProgressBars(count, activeIdx){
+    if (count <= 1) return '';
+    const maxBars = Math.min(count, 8);
+    let html = '';
+    for (let i = 0; i < maxBars; i++){
+      html += `<span class="slide-bar ${i === (activeIdx % maxBars) ? 'active' : ''}"></span>`;
+    }
+    return html;
+  }
+
+  function startCardSlideshow(cardEl, rentalId){
+    const r = (window.__rentalById || {})[rentalId];
+    if (!r) return;
+
+    const begin = () => {
+      if (!cardEl.matches(':hover') || r.photos.length <= 1) return;
+      stopCardSlideshow(cardEl, rentalId, false);
+
+      const imgEl = cardEl.querySelector('.card-img');
+      const progEl = cardEl.querySelector('.slide-progress');
+      if (!imgEl) return;
+
+      let idx = 0;
+      const step = () => {
+        if (!cardEl.matches(':hover')) return;
+        idx = (idx + 1) % r.photos.length;
+        const nextUrl = r.photos[idx];
+        imgEl.classList.add('fading');
+        setTimeout(() => {
+          imgEl.style.display = '';
+          imgEl.src = nextUrl;
+          imgEl.classList.remove('fading');
+          if (progEl) progEl.innerHTML = buildProgressBars(r.photos.length, idx);
+        }, 160);
+      };
+
+      const timer = setInterval(step, 1250);
+      hoverTimers.set(cardEl, timer);
+    };
+
+    if (r.photos.length > 1){
+      begin();
+    } else if (r.pictures && /companycam\.com/i.test(r.pictures)){
+      ensureCompanyCamPhotos(r).then(begin);
+    }
+  }
+
+  function stopCardSlideshow(cardEl, rentalId, resetToCover = true){
+    const timer = hoverTimers.get(cardEl);
+    if (timer){
+      clearInterval(timer);
+      hoverTimers.delete(cardEl);
+    }
+    if (!resetToCover) return;
+    const r = (window.__rentalById || {})[rentalId];
+    if (!r || !r.photos.length) return;
+    const imgEl = cardEl.querySelector('.card-img');
+    const progEl = cardEl.querySelector('.slide-progress');
+    if (imgEl && imgEl.src !== r.photos[0]){
+      imgEl.src = r.photos[0];
+      imgEl.classList.remove('fading');
+    }
+    if (progEl && r.photos.length > 1){
+      progEl.innerHTML = buildProgressBars(r.photos.length, 0);
+    }
+  }
+
+  /* ---- Card & Row Rendering ---- */
+  function placeholderSvg(){
+    return `<div class="card-img-placeholder">
+      <svg width="48" height="48" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M8 28L28 10L48 28V48H36V36H20V48H8V28Z" fill="#2b2b2b" stroke="#555" stroke-width="1.5" stroke-linejoin="round"/>
+        <rect x="22" y="36" width="12" height="12" rx="1" fill="#444"/>
+      </svg>
+      <span>Photo coming soon</span>
+    </div>`;
+  }
+
+  function renderTile(r, idx, rankNumber){
+    const a = availability(r);
+    const rent = money(r.rent);
+    const cover = r.photos[0] || '';
+    const multi = r.photos.length > 1;
+    const imgTag = cover
+      ? `<img class="card-img" src="${escapeHtml(cover)}" data-alt="${escapeHtml(driveImgFallback(r.image))}" alt="${escapeHtml(r.address)}" ${idx < 5 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"'} decoding="async" onerror="if(!this.dataset.fb &amp;&amp; this.dataset.alt){this.dataset.fb=1;this.src=this.dataset.alt;}else{this.style.display='none';}">`
+      : '';
+
+    const rankHtml = rankNumber ? `<span class="nf-rank" aria-hidden="true">${rankNumber}</span>` : '';
+
+    return `
+      <div class="nf-card-wrap">
+        ${rankHtml}
+        <article class="nf-card ${rankNumber ? 'is-ranked' : ''}"
+          data-rental-id="${r.id}"
+          tabindex="0"
+          role="button"
+          aria-label="View details for ${escapeHtml(r.address)}"
+          onclick="openPropertyModal(${r.id})"
+          onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openPropertyModal(${r.id});}"
+          onmouseenter="startCardSlideshow(this, ${r.id})"
+          onmouseleave="stopCardSlideshow(this, ${r.id}, true)">
+          <div class="card-img-wrap">
+            ${placeholderSvg()}
+            ${imgTag}
+            <span class="status-badge ${a.now ? '' : 'soon'}">${escapeHtml(a.now ? 'Available now' : 'Coming soon')}</span>
+            ${multi ? `<span class="photo-count-pill">${r.photos.length} photos</span>` : ''}
+            ${rent ? `<span class="price-pill">${escapeHtml(rent)} <small>/mo</small></span>` : ''}
+            <div class="slide-progress ${multi ? 'has-multi' : ''}">${buildProgressBars(r.photos.length, 0)}</div>
+          </div>
+          <div class="nf-card-body">
+            <p class="nf-card-addr" title="${escapeHtml(r.address)}">${escapeHtml(r.address)}</p>
+            <div class="nf-card-meta">
+              <span>${escapeHtml(propDetailsText(r) || 'View details')}</span>
+              <span class="nf-card-cta">Details &rsaquo;</span>
+            </div>
+          </div>
+        </article>
+      </div>`;
+  }
+
+  function scrollRow(btn, dir){
+    const track = btn.parentNode.querySelector('.nf-track');
+    if (!track) return;
+    track.scrollBy({ left: dir * Math.max(track.clientWidth * 0.8, 320), behavior: 'smooth' });
+  }
+
+  function renderRowSection(id, title, items, isRanked){
+    if (!items.length) return '';
+    return `
+      <div class="nf-row" id="${id}">
+        <div class="nf-row-head">
+          <h3 class="nf-row-title">${escapeHtml(title)}</h3>
+          <span class="nf-row-count">${items.length} ${items.length === 1 ? 'home' : 'homes'}</span>
+        </div>
+        <div class="nf-carousel">
+          <button type="button" class="row-arrow prev" aria-label="Scroll ${escapeHtml(title)} left" onclick="scrollRow(this, -1)">&#8249;</button>
+          <div class="nf-track">
+            ${items.map((r, i) => renderTile(r, i, isRanked ? i + 1 : null)).join('')}
+          </div>
+          <button type="button" class="row-arrow next" aria-label="Scroll ${escapeHtml(title)} right" onclick="scrollRow(this, 1)">&#8250;</button>
+        </div>
+      </div>`;
+  }
+
+  /* ---- Filtering & Grouping ---- */
   function matchesFilters(r){
     const bed  = document.getElementById('f-bed').value;
     const bath = document.getElementById('f-bath').value;
@@ -949,22 +2040,71 @@
     if (rent){
       const [lo, hi] = rent.split('-');
       const v = num(r.rent);
-      if (v === null) return false;                       // unpriced hidden when filtering
+      if (v === null) return false;
       if (lo && v < parseFloat(lo)) return false;
       if (hi && v >= parseFloat(hi)) return false;
     }
     return true;
   }
 
+  function drawRows(rows){
+    const container = document.getElementById('rentalRows');
+    if (!rows.length){
+      container.innerHTML = '<div class="empty-msg">No homes match those filters. ' +
+        '<button type="button" class="filter-clear" onclick="clearFilters()">Clear filters</button></div>';
+      return;
+    }
+
+    // Top Homes: explicitly flagged in "Top Home" column, sorted by rank;
+    // falls back to first up to 6 available homes if column isn't populated yet.
+    const flaggedTop = rows
+      .filter(r => r.topRank !== null)
+      .sort((a, b) => a.topRank - b.topRank);
+    const topHomes = flaggedTop.length
+      ? flaggedTop
+      : rows.filter(r => availability(r).now).slice(0, 6);
+    const finalTop = topHomes.length ? topHomes : rows.slice(0, 6);
+
+    const byBed = target => rows.filter(r => {
+      const b = num(r.bed);
+      if (b === null) return false;
+      return Math.floor(b) === target;
+    });
+
+    const sections = [
+      { id: 'row-top', title: 'Top Homes', items: finalTop, ranked: true },
+      { id: 'row-1br', title: '1 Bedroom', items: byBed(1), ranked: false },
+      { id: 'row-2br', title: '2 Bedroom', items: byBed(2), ranked: false },
+      { id: 'row-3br', title: '3 Bedroom', items: byBed(3), ranked: false },
+      { id: 'row-4br', title: '4 Bedroom', items: byBed(4), ranked: false },
+      { id: 'row-5br', title: '5 Bedroom', items: byBed(5), ranked: false },
+      { id: 'row-6br', title: '6 Bedroom', items: byBed(6), ranked: false }
+    ];
+
+    const visibleIds = new Set(sections.filter(s => s.items.length > 0).map(s => s.id));
+    document.querySelectorAll('#catNav .cat-pill').forEach(pill => {
+      pill.style.display = visibleIds.has(pill.dataset.row) ? '' : 'none';
+    });
+
+    const html = sections
+      .filter(s => s.items.length > 0)
+      .map(s => renderRowSection(s.id, s.title, s.items, s.ranked))
+      .join('');
+
+    container.innerHTML = html || '<div class="empty-msg">No homes found.</div>';
+  }
+
   function applyFilters(){
     const all = window.__allRentals || [];
     const shown = all.filter(matchesFilters);
+    window.__shownRentals = shown;
     const active = ['f-bed','f-bath','f-rent'].some(id => document.getElementById(id).value);
 
     document.getElementById('filterCount').textContent =
       active ? `Showing ${shown.length} of ${all.length}` : '';
 
-    drawCards(shown, active);
+    drawRows(shown);
+    if (viewMode === 'map') renderMapMarkers(shown);
   }
 
   function clearFilters(){
@@ -972,12 +2112,357 @@
     applyFilters();
   }
 
+  /* ---- List / Map View Switching & Interactive MapLibre Map ---- */
+  let viewMode = 'list';
+  let rentalMap = null;
+  let mapMarkers = [];
+  let mapDarkTheme = false;
+  let mapRenderToken = 0;
+
+  // OpenFreeMap: free vector styles, no API key required
+  const STYLE_DARK = 'https://tiles.openfreemap.org/styles/dark';
+  const STYLE_LIGHT = 'https://tiles.openfreemap.org/styles/liberty';
+  const MAP_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, <a href="https://openfreemap.org">OpenFreeMap</a>';
+
+  function setViewMode(mode){
+    if (mode !== 'list' && mode !== 'map') return;
+    viewMode = mode;
+
+    const isMap = mode === 'map';
+    document.getElementById('tabList').classList.toggle('active', !isMap);
+    document.getElementById('tabList').setAttribute('aria-selected', String(!isMap));
+    document.getElementById('tabMap').classList.toggle('active', isMap);
+    document.getElementById('tabMap').setAttribute('aria-selected', String(isMap));
+
+    document.getElementById('rentalRows').style.display = isMap ? 'none' : '';
+    document.getElementById('mapViewWrap').classList.toggle('open', isMap);
+    document.getElementById('viewSubText').textContent = isMap
+      ? 'Click any home address on the map to view full details, photos, nearby schools, and inquiries.'
+      : 'Hover any home to preview photos. Click a listing for full details, nearby schools, and inquiries.';
+
+    if (isMap){
+      initMapIfNeeded();
+      setTimeout(() => {
+        if (rentalMap) rentalMap.resize();
+        renderMapMarkers(window.__shownRentals || window.__allRentals || []);
+      }, 40);
+    }
+  }
+
+  function initMapIfNeeded(){
+    if (rentalMap || typeof maplibregl === 'undefined') return;
+    rentalMap = new maplibregl.Map({
+      container: 'rentalMap',
+      style: mapDarkTheme ? STYLE_DARK : STYLE_LIGHT,
+      center: [-78.8784, 35.0527], // Fayetteville / Hope Mills / Raeford, NC (lng, lat)
+      zoom: 10.5,
+      attributionControl: false
+    });
+    rentalMap.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-left');
+    rentalMap.addControl(new maplibregl.AttributionControl({ customAttribution: MAP_ATTR, compact: true }), 'bottom-right');
+  }
+
+  function toggleMapTheme(){
+    if (!rentalMap) return;
+    mapDarkTheme = !mapDarkTheme;
+    // Markers are DOM overlays, so they survive a style change
+    rentalMap.setStyle(mapDarkTheme ? STYLE_DARK : STYLE_LIGHT);
+    document.getElementById('mapStyleBtn').textContent = mapDarkTheme ? 'Light Map' : 'Dark Map';
+  }
+
+  // Short street label for clean map pills (no city/state/zip, no price amount)
+  function shortStreetAddress(addr){
+    const s = (addr || '').trim();
+    if (!s) return '';
+    // Split at first comma or before city name if comma is missing
+    let street = s.split(',')[0].trim();
+    street = street.replace(/\s*(Fayetteville|Hope Mills|Raeford|Spring Lake|Eastover)\b.*$/i, '').trim();
+    if (street.length > 26) street = street.slice(0, 24).trim() + '…';
+    return street || s.slice(0, 24);
+  }
+
+  function cleanGeocodeQuery(addr){
+    let q = (addr || '').trim();
+    // Fix concatenated unit + city typos like "unit 1Fayetteville"
+    q = q.replace(/(\d)(Fayetteville|Hope Mills|Raeford)/i, '$1, $2');
+    // Remove unit/apt numbers that can confuse street geocoders
+    q = q.replace(/\b(unit|apt|#)\s*[a-z0-9-]+\b/gi, '').replace(/\s*-\s*[A-Z]\b/g, '');
+    q = q.replace(/\s+/g, ' ').replace(/,\s*,/g, ',').trim();
+    if (!/\bNC\b/i.test(q)) q += ', NC';
+    return q;
+  }
+
+  const GEO_CACHE_KEY = 'faysky_rental_geo_v1';
+  function loadGeoCache(){
+    try { return JSON.parse(localStorage.getItem(GEO_CACHE_KEY) || '{}'); }
+    catch { return {}; }
+  }
+  function saveGeoCache(cache){
+    try { localStorage.setItem(GEO_CACHE_KEY, JSON.stringify(cache)); }
+    catch {}
+  }
+
+  function isNearNC(lat, lng){
+    return !isNaN(lat) && !isNaN(lng) && lat >= 33.5 && lat <= 36.8 && lng >= -84.5 && lng <= -75.0;
+  }
+
+  async function geocodeAddress(rawAddr, cache){
+    const key = (rawAddr || '').trim().toLowerCase();
+    if (!key) return null;
+    if (cache[key] && isNearNC(cache[key].lat, cache[key].lng)) return cache[key];
+
+    const q = cleanGeocodeQuery(rawAddr);
+    // 1. Fast, CORS-friendly Photon geocoder biased to Fayetteville, NC
+    try{
+      const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&lat=35.0527&lon=-78.8784&limit=3`;
+      const res = await fetch(url);
+      if (res.ok){
+        const data = await res.json();
+        const feats = Array.isArray(data.features) ? data.features : [];
+        for (const f of feats){
+          const coords = f && f.geometry && f.geometry.coordinates;
+          if (coords && coords.length >= 2){
+            const lng = Number(coords[0]), lat = Number(coords[1]);
+            if (isNearNC(lat, lng)){
+              const pt = { lat, lng };
+              cache[key] = pt;
+              saveGeoCache(cache);
+              return pt;
+            }
+          }
+        }
+      }
+    } catch (e){ /* fall through to Nominatim */ }
+
+    // 2. OpenStreetMap Nominatim fallback
+    try{
+      const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us&q=${encodeURIComponent(q)}`;
+      const res = await fetch(url);
+      if (res.ok){
+        const arr = await res.json();
+        if (arr && arr[0]){
+          const lat = parseFloat(arr[0].lat), lng = parseFloat(arr[0].lon);
+          if (isNearNC(lat, lng)){
+            const pt = { lat, lng };
+            cache[key] = pt;
+            saveGeoCache(cache);
+            return pt;
+          }
+        }
+      }
+    } catch (e){ /* ignore */ }
+
+    return null;
+  }
+
+  function addMarkerForRental(r, lat, lng){
+    const a = availability(r);
+    const label = shortStreetAddress(r.address);
+
+    // Wrapper is positioned by MapLibre; the inner pill gets the hover animation
+    const wrap = document.createElement('div');
+    wrap.className = 'nf-pin-wrap';
+    wrap.title = [r.address, propDetailsText(r)].filter(Boolean).join(' · ');
+    wrap.innerHTML = `<div class="nf-pin ${a.now ? '' : 'soon'}"><span class="nf-pin-dot"></span><span>${escapeHtml(label)}</span></div>`;
+    wrap.addEventListener('click', () => openPropertyModal(r.id));
+
+    const marker = new maplibregl.Marker({ element: wrap, anchor: 'bottom' })
+      .setLngLat([lng, lat])
+      .addTo(rentalMap);
+    mapMarkers.push(marker);
+    return marker;
+  }
+
+  function clearMapMarkers(){
+    mapMarkers.forEach(m => m.remove());
+    mapMarkers = [];
+  }
+
+  function fitMapTo(bounds){
+    if (!bounds.length) return;
+    const lats = bounds.map(b => b[0]);
+    const lngs = bounds.map(b => b[1]);
+    const sw = [Math.min(...lngs), Math.min(...lats)];
+    const ne = [Math.max(...lngs), Math.max(...lats)];
+    rentalMap.fitBounds([sw, ne], { padding: 50, maxZoom: 14, duration: 0 });
+  }
+
+  async function renderMapMarkers(rows){
+    if (!rentalMap) return;
+    const token = ++mapRenderToken;
+    const statusEl = document.getElementById('mapStatusPill');
+
+    clearMapMarkers();
+    if (!rows.length){
+      statusEl.textContent = '0 homes match filters';
+      return;
+    }
+
+    const cache = loadGeoCache();
+    const bounds = [];
+    const coordCounts = new Map();
+    let placed = 0;
+
+    const placeOne = (r, pt) => {
+      if (!pt) return;
+      // Nudge duplicate coordinates (e.g., two units in the same building) slightly so both are clickable
+      const cKey = pt.lat.toFixed(5) + ',' + pt.lng.toFixed(5);
+      const seen = coordCounts.get(cKey) || 0;
+      coordCounts.set(cKey, seen + 1);
+      const lat = pt.lat + (seen ? seen * 0.00035 : 0);
+      const lng = pt.lng + (seen ? seen * 0.00045 : 0);
+
+      addMarkerForRental(r, lat, lng);
+      bounds.push([lat, lng]);
+      placed++;
+    };
+
+    // Place listings that already have Lat/Lng or cached coords immediately
+    const toGeocode = [];
+    for (const r of rows){
+      if (isNearNC(r.lat, r.lng)){
+        placeOne(r, { lat: r.lat, lng: r.lng });
+      } else {
+        const key = (r.address || '').trim().toLowerCase();
+        if (cache[key] && isNearNC(cache[key].lat, cache[key].lng)){
+          placeOne(r, cache[key]);
+        } else {
+          toGeocode.push(r);
+        }
+      }
+    }
+
+    fitMapTo(bounds);
+
+    if (!toGeocode.length){
+      statusEl.textContent = `${placed} ${placed === 1 ? 'home' : 'homes'} on map`;
+      return;
+    }
+
+    // Geocode remaining addresses in small parallel batches
+    statusEl.textContent = `Locating homes… ${placed} / ${rows.length}`;
+    const BATCH = 4;
+    for (let i = 0; i < toGeocode.length; i += BATCH){
+      if (token !== mapRenderToken) return;
+      const slice = toGeocode.slice(i, i + BATCH);
+      const results = await Promise.all(slice.map(r => geocodeAddress(r.address, cache)));
+      if (token !== mapRenderToken) return;
+      slice.forEach((r, idx) => {
+        if (results[idx]) placeOne(r, results[idx]);
+      });
+      statusEl.textContent = `Locating homes… ${placed} / ${rows.length}`;
+    }
+
+    if (token !== mapRenderToken) return;
+    fitMapTo(bounds);
+    statusEl.textContent = `${placed} ${placed === 1 ? 'home' : 'homes'} on map`;
+  }
+
+  /* ---- Property Details Modal ---- */
+  let modalRental = null;
+  let modalPhotoIdx = 0;
+
+  function renderModalMedia(){
+    const mediaEl = document.getElementById('modalMedia');
+    if (!modalRental) return;
+    const a = availability(modalRental);
+    const photos = (modalRental.fullPhotos && modalRental.fullPhotos.length) ? modalRental.fullPhotos : modalRental.photos;
+    const cur = photos[modalPhotoIdx] || '';
+    const hasMulti = photos.length > 1;
+
+    mediaEl.innerHTML = `
+      ${cur ? `<img src="${escapeHtml(cur)}" alt="${escapeHtml(modalRental.address)}" onerror="this.style.display='none'">` : placeholderSvg()}
+      <span class="status-badge ${a.now ? '' : 'soon'}">${escapeHtml(a.now ? 'Available now' : 'Coming soon')}</span>
+      ${hasMulti ? `
+        <button type="button" class="modal-nav-btn prev" aria-label="Previous photo" onclick="stepModalPhoto(-1)">&#8249;</button>
+        <button type="button" class="modal-nav-btn next" aria-label="Next photo" onclick="stepModalPhoto(1)">&#8250;</button>
+        <span class="modal-photo-counter">${modalPhotoIdx + 1} / ${photos.length}</span>
+      ` : ''}
+    `;
+  }
+
+  function stepModalPhoto(delta){
+    const photos = modalRental && ((modalRental.fullPhotos && modalRental.fullPhotos.length) ? modalRental.fullPhotos : modalRental.photos);
+    if (!photos || photos.length <= 1) return;
+    modalPhotoIdx = (modalPhotoIdx + delta + photos.length) % photos.length;
+    renderModalMedia();
+  }
+
+  function openPropertyModal(rentalId){
+    const r = (window.__rentalById || {})[rentalId];
+    if (!r) return;
+    modalRental = r;
+    modalPhotoIdx = 0;
+
+    const a = availability(r);
+    const rent = money(r.rent);
+    const zillowUrl = (r.zillow || '').trim();
+    const pics = zillowUrl
+      ? `<a class="pics-btn" target="_blank" rel="noopener" href="${escapeHtml(zillowUrl)}">&#127968; Zillow</a>`
+      : '';
+    const vurl = driveVideoUrl(r.video);
+    const video = vurl
+      ? `<a class="video-btn" target="_blank" rel="noopener" href="${escapeHtml(vurl)}" title="Walkthrough video">&#127909; Walkthrough</a>`
+      : '';
+
+    renderModalMedia();
+    document.getElementById('modalBody').innerHTML = `
+      ${rent ? `<p class="modal-rent">${escapeHtml(rent)} <small>/ month</small></p>` : ''}
+      <h2 class="modal-addr" id="modalAddr">${escapeHtml(r.address)}</h2>
+      <div class="modal-meta">${escapeHtml(propDetailsText(r))}</div>
+      <p class="modal-avail">&#128197; <strong>${escapeHtml(a.label)}</strong></p>
+      ${descHtml(r)}
+      ${schoolsHtml(r)}
+      <div class="modal-footer">
+        <div class="card-btns">
+          <a class="tour-btn" href="${escapeHtml(inquiryUrl())}" target="_blank" rel="noopener">Inquire Now</a>
+          ${pics}${video}
+        </div>
+      </div>
+    `;
+
+    const backdrop = document.getElementById('propModal');
+    backdrop.classList.add('open');
+    document.body.style.overflow = 'hidden';
+
+    // If CompanyCam proxy is configured, load extra gallery photos into modal too
+    ensureCompanyCamPhotos(r).then(() => {
+      if (modalRental && modalRental.id === r.id) renderModalMedia();
+    });
+  }
+
+  function closePropertyModal(){
+    document.getElementById('propModal').classList.remove('open');
+    document.body.style.overflow = '';
+    modalRental = null;
+  }
+
+  document.getElementById('propModal').addEventListener('click', closePropertyModal);
+  document.getElementById('modalCloseBtn').addEventListener('click', closePropertyModal);
+  document.addEventListener('keydown', e => {
+    if (!modalRental) return;
+    if (e.key === 'Escape') closePropertyModal();
+    if (e.key === 'ArrowRight') stepModalPhoto(1);
+    if (e.key === 'ArrowLeft') stepModalPhoto(-1);
+  });
+
+  /* ---- Initial Render & Data Loading ---- */
   function renderRentals(rows){
     const badge = document.getElementById('countBadge');
     window.__allRentals = rows;
+    window.__shownRentals = rows;
+    window.__rentalById = {};
+    rows.forEach(r => { window.__rentalById[r.id] = r; });
+
+    // Clicking a category pill in the header switches back to List View so anchor scroll lands on that row
+    document.querySelectorAll('#catNav .cat-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        if (viewMode === 'map') setViewMode('list');
+      });
+    });
 
     if (!rows.length){
-      document.getElementById('rentalGrid').innerHTML =
+      document.getElementById('rentalRows').innerHTML =
         '<div class="empty-msg">No rentals available right now. Check back soon, or call us and we\'ll let you know what\'s coming.</div>';
       badge.textContent = 'None right now';
       return;
@@ -989,132 +2474,21 @@
       document.getElementById(id).addEventListener('change', applyFilters));
     document.getElementById('f-clear').addEventListener('click', clearFilters);
 
-    drawCards(rows, false);
-  }
-
-  function drawCards(rows, filtering){
-    const grid = document.getElementById('rentalGrid');
-    if (!rows.length){
-      grid.innerHTML = '<div class="empty-msg">No homes match those filters. ' +
-        '<button type="button" class="filter-clear" onclick="clearFilters()">Clear filters</button></div>';
-      return;
-    }
-
-    grid.innerHTML = rows.map((r, i) => {
-      const a = availability(r);
-      const rent = money(r.rent);
-      const pics = r.pictures
-        ? `<a class="pics-btn" target="_blank" rel="noopener" href="${escapeHtml(r.pictures)}">&#128247; Pictures</a>`
-        : '';
-      const vurl = driveVideoUrl(r.video);
-      const video = vurl
-        ? `<a class="video-btn" target="_blank" rel="noopener" href="${escapeHtml(vurl)}" title="Walkthrough video">&#127909; Walkthrough</a>`
-        : '';
-      return `
-      <div class="card">
-        ${cardImgWrap(r, a.label, a.now, i)}
-        <div class="card-body">
-          ${rent ? `<p class="rent">${escapeHtml(rent)} <small>/ month</small></p>` : ''}
-          <p class="addr">${escapeHtml(r.address)}</p>
-          <div class="meta">${propDetails(r)}</div>
-          <p class="avail">&#128197; <strong>${escapeHtml(a.label)}</strong></p>
-          ${descHtml(r)}
-          ${schoolsHtml(r)}
-          <div class="card-footer">
-            <div class="card-btns">
-              <a class="tour-btn" href="${escapeHtml(bookingUrl(r))}" target="_blank" rel="noopener">Request a Showing</a>
-              ${pics}${video}
-            </div>
-          </div>
-        </div>
-      </div>`;
-    }).join('');
-  }
-
-  const BOOKING_URL = "https://cal.com/sky-rei-llc-bchwca/15min";
-
-  // Pre-fills the booking's notes field with the property, so the enquiry
-  // records which home it's about. Harmless if Cal.com ignores the param.
-  function bookingUrl(r){
-    const addr = (r && r.address || '').trim();
-    return addr
-      ? BOOKING_URL + '?notes=' + encodeURIComponent('Property: ' + addr)
-      : BOOKING_URL;
-  }
-
-
-  /* detail is composed internally and may contain markup; anything drawn from
-     the sheet is escaped at the point it's added to the message. */
-  /* Temporary diagnostic — visit /rentals.html?debug=images to see which
-     column the image link came from and what URL each card ends up with.
-     Safe to delete once photos are working. */
-  function showImageDebug(csvText){
-    const rows = parseCsv(csvText);
-    const hi   = headerRowIndex(rows);
-    const hdr  = hi >= 0 ? rows[hi].map(c => (c||'').trim()) : [];
-    const cols = findCols(hdr);
-    const all  = parseRentalCsv(csvText);
-
-    const el = document.createElement('div');
-    el.style.cssText = 'position:fixed;inset:16px;background:#fff;border:3px solid #c0392b;'
-      + 'border-radius:10px;padding:18px;overflow:auto;z-index:9999;'
-      + 'font:12px/1.5 monospace;box-shadow:0 10px 40px rgba(0,0,0,.3)';
-    el.innerHTML = `
-      <button onclick="this.parentNode.remove()" style="float:right;font-size:20px;border:none;background:none;cursor:pointer">&times;</button>
-      <h3 style="margin:0 0 6px;font-family:sans-serif">Image check &mdash; ${all.length} properties</h3>
-      <p id="dbgSummary" style="font-family:sans-serif">Testing each image&hellip;</p>
-      <table style="border-collapse:collapse;font-size:11px;width:100%">
-        <tr style="background:#eee">
-          <th style="padding:4px 8px;text-align:left">Property</th>
-          <th style="padding:4px 8px;text-align:left">Link in sheet?</th>
-          <th style="padding:4px 8px;text-align:left">Loads?</th>
-        </tr>
-        ${all.map((r,i) => `<tr>
-          <td style="padding:4px 8px">${escapeHtml(r.address.slice(0,38))}</td>
-          <td style="padding:4px 8px">${(r.image||'').trim()
-              ? '<span style="color:#2e7d4f">yes</span>'
-              : '<b style="color:#c0392b">EMPTY CELL</b>'}</td>
-          <td style="padding:4px 8px" id="dbg${i}">${(r.image||'').trim() ? 'testing&hellip;' : '&mdash;'}</td>
-        </tr>`).join('')}
-      </table>
-      <p style="font-family:sans-serif;margin-top:12px">
-        <b>EMPTY CELL</b> &rarr; add the link in the sheet.<br>
-        <b>FAILED</b> &rarr; that Drive file isn't shared publicly (Share &rarr; Anyone with the link &rarr; Viewer).
-      </p>`;
-    document.body.appendChild(el);
-
-    // Actually fetch each image and report per property
-    let done = 0, ok = 0, bad = 0, skipped = 0;
-    all.forEach((r, i) => {
-      const raw = (r.image||'').trim();
-      const cell = () => document.getElementById('dbg'+i);
-      if (!raw){ skipped++; tally(); return; }
-      const img = new Image();
-      img.onload  = () => { ok++;  const c=cell(); if(c) c.innerHTML='<b style="color:#2e7d4f">OK</b>'; tally(); };
-      img.onerror = () => { bad++; const c=cell(); if(c) c.innerHTML='<b style="color:#c0392b">FAILED</b>'; tally(); };
-      img.src = driveImgUrl(raw);
-    });
-    function tally(){
-      done++;
-      if (done < all.length) return;
-      const sum = document.getElementById('dbgSummary');
-      if (sum) sum.innerHTML = `<b>${ok}</b> loaded &middot; <b style="color:#c0392b">${bad}</b> failed &middot; <b>${skipped}</b> with no link in the sheet`;
-    }
+    drawRows(rows);
+    preloadAllCompanyCam(rows);
   }
 
   function showLoadError(detail){
-    document.getElementById('rentalGrid').innerHTML =
+    document.getElementById('rentalRows').innerHTML =
       `<div class="error-msg"><strong>Couldn't load rentals.</strong><br>${detail}<br><br>
        <span style="font-size:0.85em">Call (910) 390-2910 and we'll tell you what's available.</span></div>`;
     document.getElementById('countBadge').textContent = 'Unavailable';
   }
 
   async function loadRentals(){
-    // Opened straight from disk: the browser blocks the cross-origin request
-    // to Google, so the page can only work once served over http(s).
     if (location.protocol === 'file:'){
       showLoadError('This page is open from your computer rather than the web. ' +
-                    'Google blocks the data request in that mode — view it at ' +
+                    'Google blocks the data request in that mode — run a local server or view it at ' +
                     'listings.faysky.com/rentals.html instead.');
       return;
     }
@@ -1125,14 +2499,13 @@
         if (!res.ok){ problems.push(src.label + ': HTTP ' + res.status); continue; }
         const text = await res.text();
         if (/^\s*</.test(text)){ problems.push(src.label + ': got a sign-in page, not data'); continue; }
-        if (location.search.includes('debug=images')) showImageDebug(text);
         const rows = parseRentalCsv(text);
         if (!rows.length){
           const first = (parseCsv(text)[0] || []).filter(Boolean).slice(0, 8).join(' | ');
           problems.push(src.label + ': loaded, but no listings found. First row: ' + escapeHtml(first || '(empty)'));
           continue;
         }
-        renderRentals(rows);            // success — stop here
+        renderRentals(rows);
         return;
       } catch (err){
         console.error(src.label, err);
@@ -1140,18 +2513,16 @@
       }
     }
 
-    // Both routes failed — report what each one said
     showLoadError(
-      'Tried two ways to reach the sheet and both failed:<br>&bull; ' +
+      'Tried reaching the sheet and failed:<br>&bull; ' +
       problems.join('<br>&bull; ') +
-      '<br><br>Most likely the spreadsheet is not shared publicly (Share → General access → ' +
-      'Anyone with the link → Viewer), or the tab name / gid has changed.'
+      '<br><br>Most likely the spreadsheet is not shared publicly (Share &rarr; General access &rarr; ' +
+      'Anyone with the link &rarr; Viewer), or the tab name has changed.'
     );
   }
 
   document.getElementById('year').textContent = new Date().getFullYear();
   loadRentals();
-
 </script>
 
 </body>
