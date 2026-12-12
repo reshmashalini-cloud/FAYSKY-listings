@@ -661,7 +661,8 @@
     opacity:0;
     transition:opacity .2s;
   }
-  .nf-card:hover .slide-progress.has-multi{ opacity:1; }
+  .nf-card:hover .slide-progress.has-multi,
+  .nf-card.is-cycling .slide-progress.has-multi{ opacity:1; }
   .slide-bar{
     flex:1;
     height:3px;
@@ -1847,6 +1848,9 @@
           prog.classList.add('has-multi');
           prog.innerHTML = buildProgressBars(r.photos.length, 0);
         }
+        if (card.dataset.inView === '1' && !hoverTimers.has(card)){
+          startCardSlideshow(card, r.id, true);
+        }
       }
     });
   }
@@ -1876,8 +1880,13 @@
     });
   }
 
-  /* ---- Hover Slideshow Controller ---- */
+  /* ---- Hover & Mobile In-Frame Slideshow Controller ---- */
   const hoverTimers = new WeakMap();
+  let mobileCardObserver = null;
+
+  function isMobileAutoCycle(){
+    return window.matchMedia('(hover: none), (pointer: coarse)').matches || window.innerWidth <= 768;
+  }
 
   function buildProgressBars(count, activeIdx){
     if (count <= 1) return '';
@@ -1889,21 +1898,27 @@
     return html;
   }
 
-  function startCardSlideshow(cardEl, rentalId){
+  function startCardSlideshow(cardEl, rentalId, inViewMode = false){
     const r = (window.__rentalById || {})[rentalId];
     if (!r) return;
 
+    const isStillActive = () => inViewMode ? cardEl.dataset.inView === '1' : cardEl.matches(':hover');
+
     const begin = () => {
-      if (!cardEl.matches(':hover') || r.photos.length <= 1) return;
+      if (!isStillActive() || r.photos.length <= 1) return;
       stopCardSlideshow(cardEl, rentalId, false);
 
       const imgEl = cardEl.querySelector('.card-img');
       const progEl = cardEl.querySelector('.slide-progress');
       if (!imgEl) return;
 
+      cardEl.classList.add('is-cycling');
       let idx = 0;
       const step = () => {
-        if (!cardEl.matches(':hover')) return;
+        if (!isStillActive()){
+          stopCardSlideshow(cardEl, rentalId, true);
+          return;
+        }
         idx = (idx + 1) % r.photos.length;
         const nextUrl = r.photos[idx];
         imgEl.classList.add('fading');
@@ -1932,6 +1947,7 @@
       clearInterval(timer);
       hoverTimers.delete(cardEl);
     }
+    cardEl.classList.remove('is-cycling');
     if (!resetToCover) return;
     const r = (window.__rentalById || {})[rentalId];
     if (!r || !r.photos.length) return;
@@ -1944,6 +1960,32 @@
     if (progEl && r.photos.length > 1){
       progEl.innerHTML = buildProgressBars(r.photos.length, 0);
     }
+  }
+
+  function setupMobileAutoCycle(){
+    if (mobileCardObserver){
+      mobileCardObserver.disconnect();
+      mobileCardObserver = null;
+    }
+    if (!isMobileAutoCycle() || typeof IntersectionObserver === 'undefined') return;
+
+    mobileCardObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        const card = entry.target;
+        const id = Number(card.dataset.rentalId);
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.65){
+          card.dataset.inView = '1';
+          if (!hoverTimers.has(card)) startCardSlideshow(card, id, true);
+        } else {
+          card.dataset.inView = '0';
+          stopCardSlideshow(card, id, true);
+        }
+      });
+    }, { threshold: [0, 0.65] });
+
+    document.querySelectorAll('#rentalRows .nf-card').forEach(card => {
+      mobileCardObserver.observe(card);
+    });
   }
 
   /* ---- Card & Row Rendering ---- */
@@ -2092,6 +2134,7 @@
       .join('');
 
     container.innerHTML = html || '<div class="empty-msg">No homes found.</div>';
+    setupMobileAutoCycle();
   }
 
   function applyFilters(){
